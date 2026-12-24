@@ -1,0 +1,87 @@
+# Add an error
+
+Each error is one Markdown file, `errors/<slug>.md`. Name the file after the error, in kebab-case. The name becomes the URL.
+
+Run `pnpm lint:errors` to check the format.
+
+## Example
+
+```markdown
+---
+title: "`inject` from `@ember/service` was removed"
+stage: runtime
+messages:
+  - text: "Importing `inject` from `@ember/service` is deprecated. Please import `service` instead."
+    package: ember-source
+    versions: ">=6.3.0 <7.0.0"
+    note: A deprecation warning, in development builds only.
+fixes:
+  - kind: change-code
+    when: The import is in your own code
+    steps: |
+      Import `service` instead.
+  - kind: install-polyfill
+    when: The import is in a dependency
+    package: babel-plugin-undeprecate-inject-from-at-ember-service
+    url: https://github.com/NullVoxPopuli/undeprecate-inject-from-at-ember-service
+    steps: |
+      Add the plugin to your Babel config.
+related:
+  - another-entry
+links:
+  - title: Deprecation guide
+    url: https://deprecations.emberjs.com/id/importing-inject-from-ember-service
+---
+
+Say why the error happens, in a few sentences of Markdown.
+```
+
+Quote a `text` or `title` that contains a backtick, a colon or a `#`, because YAML gives them a meaning.
+
+## Fields
+
+| Field      | Needed | What it is                                                                        |
+| ---------- | ------ | --------------------------------------------------------------------------------- |
+| `title`    | yes    | What went wrong, in plain words. Not a copy of the error text                     |
+| `stage`    | yes    | When it appears: `install`, `build`, `types`, `lint`, `boot`, `runtime` or `test` |
+| `messages` | yes    | Every exact wording. See below                                                    |
+| `fixes`    | yes    | What to do, most likely fix first. See below                                      |
+| `related`  | no     | File names of other entries, without `.md`                                        |
+| `links`    | no     | `title` and `url` of further reading                                              |
+| body       | yes    | Why the error happens                                                             |
+
+## Messages
+
+Copy the text exactly, line breaks included. Do not correct its spelling.
+
+Write `${name}` for a part that differs each time, such as a file path or a component name. Search matches any text there.
+
+| Field      | Needed | What it is                                                                                |
+| ---------- | ------ | ----------------------------------------------------------------------------------------- |
+| `text`     | yes    | The exact text. Use `\|-` for more than one line                                          |
+| `package`  | yes    | The npm package that prints it, such as `ember-source`, `ember-cli`, `vite` or `pnpm`     |
+| `versions` | no     | The semver range of that package that prints this wording. Leave it out if nobody checked |
+| `source`   | no     | URL of the code that prints it, or of a report that shows it                              |
+| `note`     | no     | Anything else that tells this wording apart, such as "Only in development builds"         |
+
+When the wording changes between versions, add one message for each wording to the same entry. Two errors belong in one entry only when they have the same cause and the same fixes.
+
+## Fixes
+
+Each fix has a `kind`. Use `when` to say who the fix is for, if there is more than one.
+`steps` is Markdown. The page writes the install and override commands itself, so `steps` only needs the rest.
+
+| `kind`                 | Use it to                                                        | Fields it needs           | Fields it can have       |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------- | ------------------------ |
+| `migrate-off-addon`    | Leave an addon that is too old or has no maintenance             | `package`, `steps`        | `replacement`, `url`     |
+| `upgrade-addon`        | Move to a version that works, such as the first v2 release       | `package`, `version`      | `steps`, `url`           |
+| `pin-dependency`       | Override the version of a dependency of a dependency             | `package`, `version`      | `parent`, `steps`, `url` |
+| `install-polyfill`     | Install and configure a polyfill                                 | `package`, `url`, `steps` | `version`                |
+| `realign-dependencies` | Move packages that depend on each other back to a compatible set | `packages`                | `steps`, `url`           |
+| `change-config`        | Change the config of the app or its tools                        | `steps`                   | `url`                    |
+| `change-code`          | Change the code of the app                                       | `steps`                   | `url`                    |
+
+- `version` is a semver range, in quotes.
+- `packages` maps package names to semver ranges, such as `"@ember/test-helpers": "^5.0.0"`.
+- `parent` limits a pin to the copy that this package depends on.
+- `replacement` is the npm package to install instead of the addon.

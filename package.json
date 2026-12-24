@@ -2,8 +2,8 @@
   "name": "errors-in-ember",
   "version": "0.0.0",
   "private": true,
-  "description": "Your Ember App's description here",
-  "repository": "",
+  "description": "Every Ember error, its exact text, and how to fix it",
+  "repository": "https://github.com/NullVoxPopuli/errors-in-ember",
   "license": "MIT",
   "author": "",
   "type": "module",
@@ -26,13 +26,15 @@
     "start": "vite preview",
     "lint:eslint": "eslint . --cache",
     "lint:eslint:fix": "eslint . --fix",
+    "lint:errors": "node lib/check.ts",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\" --prefixColors auto && pnpm format",
     "format": "prettier --write .",
     "lint:prettier": "prettier --check .",
     "build:test": "EMBER_ENV=test NODE_ENV=development vite build --mode development",
     "test:ci": "testem ci --port 0",
-    "test": "pnpm build:test && pnpm test:ci",
+    "test:format": "node --test lib/*.test.ts",
+    "test": "pnpm test:format && pnpm build:test && pnpm test:ci",
     "lint:types": "tsc --noEmit --runExternalCode"
   },
   "dependencies": {
@@ -40,6 +42,8 @@
     "@embroider/router": "^3.0.6",
     "@glimmer/component": "^2.2.1",
     "decorator-transforms": "^2.4.0",
+    "ember-modifier": "^4.3.0",
+    "ember-page-title": "^9.1.0",
     "ember-source": "~7.4.2"
   },
   "devDependencies": {
@@ -54,7 +58,9 @@
     "@glint/ember-tsc": "^1.15.0",
     "@glint/template": "^1.11.2",
     "@nullvoxpopuli/ember-vite": "2.4.0",
+    "@types/node": "^26.6.12",
     "@types/qunit": "^2.19.14",
+    "@types/semver": "^7.8.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "babel-plugin-debug-macros": "^2.0.1",
     "babel-plugin-ember-template-compilation": "^4.0.2",
@@ -64,15 +70,18 @@
     "ember-qunit": "^9.3.0",
     "ember-scoped-css": "^3.5.4",
     "eslint": "^10.17.0",
+    "marked": "^18.4.4",
     "prettier": "^3.10.3",
     "prettier-plugin-ember-template-tag": "^2.1.9",
     "qunit": "^3.0.0",
     "qunit-dom": "3.5.0",
     "qunit-theme-ember": "^1.0.0",
+    "semver": "^7.8.6",
     "testem": "3.17.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.6",
-    "vite-ember-ssr": "^0.7.0"
+    "vite-ember-ssr": "^0.7.0",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">= 24"

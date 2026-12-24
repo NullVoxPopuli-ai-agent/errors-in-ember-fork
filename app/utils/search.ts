@@ -1,0 +1,161 @@
+import { splitPlaceholders } from "./placeholders.ts";
+
+import type { ErrorSummary } from "#app/types.ts";
+
+export interface Result {
+  error: ErrorSummary;
+  /** The wording that matches best. */
+  message: ErrorSummary["messages"][number];
+}
+
+/** How far apart the two sides of a placeholder can be, in characters. */
+const MAX_PLACEHOLDER = 400;
+
+/** The least fixed text that a wording needs to be recognized inside a pasted log. */
+const MIN_FIXED = 12;
+
+/** The least share of the words of a search, by weight, that a result has to contain. */
+const MIN_COVERAGE = 0.5;
+
+/** Makes texts comparable: terminal colors, line wraps, letter case and quote style do not matter. */
+function normalize(text: string): string {
+  return (
+    text
+      // eslint-disable-next-line no-control-regex
+      .replaceAll(/\u001b\[[0-9;]*m/g, "")
+      .replaceAll(/[‘’`]/g, "'")
+      .replaceAll(/[“”]/g, '"')
+      .replaceAll(/\s+/g, " ")
+      .toLowerCase()
+  );
+}
+
+function wordsOf(text: string): string[] {
+  return [...new Set(text.match(/[a-z0-9]+/g))];
+}
+
+/** Whether `parts` occur in `text` in order, each close after the one before it. */
+function containsParts(text: string, parts: string[]): boolean {
+  const [first = "", ...rest] = parts;
+
+  for (let start = text.indexOf(first); start !== -1; start = text.indexOf(first, start + 1)) {
+    let end = start + first.length;
+
+    const found = rest.every((part) => {
+      const next = text.indexOf(part, end);
+
+      if (next === -1 || next - end > MAX_PLACEHOLDER) return false;
+      end = next + part.length;
+
+      return true;
+    });
+
+    if (found) return true;
+  }
+
+  return false;
+}
+
+/**
+ * Finds errors by what someone types or pastes. From the best match to the worst:
+ *
+ * 1. The search contains a whole error text, with anything in place of its placeholders.
+ *    This is what a pasted stack trace or build log does.
+ * 2. An error text or title contains the search.
+ * 3. An error shares enough words with the search. Rare words count for more.
+ */
+export function createSearch(errors: ErrorSummary[]) {
+  const index = errors.map((error) => {
+    const title = normalize(error.title);
+    const messages = error.messages.map((message) => {
+      const text = normalize(message.text);
+      const parts = splitPlaceholders(text)
+        .filter((part) => !part.isPlaceholder)
+        .map((part) => part.text.trim())
+        .filter((part) => part !== "");
+
+      return {
+        message,
+        text,
+        parts,
+        fixedLength: parts.join("").length,
+        words: wordsOf(parts.join(" ")),
+      };
+    });
+
+    const names = [error.slug, ...error.messages.map((message) => message.package)];
+    const own = wordsOf(`${title} ${normalize(names.join(" "))}`);
+
+    return { error, title, messages, own };
+  });
+
+  const counts = new Map<string, number>();
+
+  for (const { own, messages } of index) {
+    for (const word of new Set([...own, ...messages.flatMap((message) => message.words)])) {
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+    }
+  }
+
+  function weight(word: string) {
+    return Math.log(1 + (index.length + 1) / (counts.get(word) ?? 0.5));
+  }
+
+  function scoreMessage(
+    query: string,
+    words: string[],
+    entry: (typeof index)[number],
+    candidate: (typeof index)[number]["messages"][number],
+  ): number {
+    const { text, parts, fixedLength } = candidate;
+
+    if (fixedLength >= MIN_FIXED && containsParts(query, parts)) return 1000 + fixedLength;
+    if (text.includes(query) || entry.title.includes(query))
+      return 100 + query.length / text.length;
+
+    let total = 0;
+    let found = 0;
+
+    for (const word of words) {
+      const value = weight(word);
+      const known = [...candidate.words, ...entry.own];
+
+      total += value;
+      if (known.includes(word)) found += value;
+      else if (word.length > 2 && known.some((other) => other.startsWith(word))) found += value / 2;
+    }
+
+    const coverage = total === 0 ? 0 : found / total;
+
+    return coverage >= MIN_COVERAGE ? coverage : 0;
+  }
+
+  return function search(input: string): Result[] {
+    const query = normalize(input).trim();
+
+    if (query === "") {
+      return errors.flatMap((error) => {
+        const [message] = error.messages;
+
+        return message ? [{ error, message }] : [];
+      });
+    }
+
+    const words = wordsOf(query);
+
+    return index
+      .flatMap((entry) => {
+        const [best] = entry.messages
+          .map((candidate) => ({
+            error: entry.error,
+            message: candidate.message,
+            score: scoreMessage(query, words, entry, candidate),
+          }))
+          .sort((a, b) => b.score - a.score);
+
+        return best && best.score > 0 ? [best] : [];
+      })
+      .sort((a, b) => b.score - a.score)
+      .map(({ error, message }) => ({ error, message }));
+  };
+}

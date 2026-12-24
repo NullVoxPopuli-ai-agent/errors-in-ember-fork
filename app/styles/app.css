@@ -1,0 +1,108 @@
+:root {
+  --page: light-dark(#fff, #16171b);
+  --surface: light-dark(#fff, #1e2026);
+  --code: light-dark(#f3f4f7, #22242b);
+  --text: light-dark(#1b1d23, #e9eaee);
+  --muted: light-dark(#5b6070, #a3a8b8);
+  --line: light-dark(#d5d8e0, #393c47);
+  --accent: light-dark(#b8341f, #ff8a70);
+  --error-surface: light-dark(#fdeeec, #3a1d1b);
+  --error-text: light-dark(#8a1f11, #ffb4a6);
+  --placeholder: light-dark(rgb(138 31 17 / 0.12), rgb(255 180 166 / 0.18));
+  --added: light-dark(#e2f5e6, #17351f);
+  --removed: light-dark(#fdeeec, #3a1d1b);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  color-scheme: light dark;
+}
+
+body {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--code);
+  line-height: 1.55;
+}
+
+pre code {
+  font-size: 1em;
+}
+
+/* A part of an error text that differs each time. */
+.placeholder {
+  padding: 0 0.3em;
+  border-radius: 3px;
+  background: var(--placeholder);
+}
+
+/* HTML that comes from the Markdown of an entry. */
+.prose > * {
+  margin: 1rem 0 0;
+}
+
+.prose > :first-child {
+  margin-top: 0.75rem;
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--code);
+}
+
+.prose .added,
+.prose .removed {
+  display: inline-block;
+  min-width: 100%;
+}
+
+.prose .added {
+  background: var(--added);
+}
+
+.prose .removed {
+  background: var(--removed);
+}

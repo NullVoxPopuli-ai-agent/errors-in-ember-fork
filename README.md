@@ -1,6 +1,10 @@
-# errors-in-ember
+# Errors in Ember
 
-An Ember application created with `ember.nvp`.
+a guide for all errors encountered with ember over the years and how to solve them
+
+Search takes an error message, a stack trace or a whole build log.
+
+To add an error, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Getting Started
 

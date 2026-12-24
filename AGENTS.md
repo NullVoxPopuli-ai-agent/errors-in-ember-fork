@@ -1,7 +1,12 @@
 <!-- ember.nvp:start -->
+
 # errors-in-ember
 
 An Ember app, generated with [ember.nvp](https://github.com/NullVoxPopuli/ember.nvp).
+
+## Error entries
+
+Each file in `errors/` is one error. `CONTRIBUTING.md` describes the format, `lib/format.ts` reads and checks it, and `lib/vite.ts` gives it to the app. The build renders one page for each entry.
 
 ## Check your work
 
@@ -25,7 +30,9 @@ After a change, run these scripts in this order:
 - `pnpm lint:prettier`: `prettier --check .`
 - `pnpm build:test`: `EMBER_ENV=test NODE_ENV=development vite build --mode development`
 - `pnpm test:ci`: `testem ci --port 0`
-- `pnpm test`: `pnpm build:test && pnpm test:ci`
+- `pnpm lint:errors`: `node lib/check.ts`
+- `pnpm test:format`: `node --test lib/*.test.ts`
+- `pnpm test`: `pnpm test:format && pnpm build:test && pnpm test:ci`
 - `pnpm lint:types`: `tsc --noEmit --runExternalCode`
 
 ## Modern Ember
@@ -105,6 +112,7 @@ From `imports` in `package.json`:
   pnpm build:test
   pnpm test:ci --test_page "tests/index.html?hidepassed&filter=<text>"
   ```
+
 - Read state from the DOM with `assert.dom()` from qunit-dom.
 
 ## Server-side rendering (vite-ember-ssr)
@@ -130,4 +138,5 @@ Use [ember-page-title](https://github.com/ember-cli/ember-page-title):
 - `pnpm lint:types` checks the types, templates included.
   Use it, not plain `tsc`: without `--runExternalCode`, `tsc` cannot read `.gts` and `.gjs` files.
 - Imports of `.gts` and `.gjs` modules must include the extension.
+
 <!-- ember.nvp:end -->
