@@ -3,6 +3,7 @@ import { cached, tracked } from "@glimmer/tracking";
 import { on } from "@ember/modifier";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
+import { waitForPromise } from "@ember/test-waiters";
 import { modifier } from "ember-modifier";
 
 import { ConflictReport } from "#components/conflict-report.gts";
@@ -167,7 +168,10 @@ export class ErrorSearch extends Component<Signature> {
     if (!file) return;
 
     try {
-      this.projects.uploaded = projectFromPackageJson(await file.text(), this.args.blueprints);
+      // Tests wait for the file too, because Ember does not know about this promise.
+      const text = await waitForPromise(file.text());
+
+      this.projects.uploaded = projectFromPackageJson(text, this.args.blueprints);
       this.uploadProblem = "";
       this.blueprint = "";
       this.writeUrl();
