@@ -55,6 +55,8 @@ fixes:
     url: "https://github.com/NullVoxPopuli/ember-functions-as-modifiers-polyfill"
     steps: |
       Or wrap it in `modifier()` from `ember-modifier`.
+related:
+  - variable-shadows-html-element
 ---
 
 Ember asks every component, helper and modifier for its manager, the object that knows how to run it. A string, `undefined` or a plain object has none.

@@ -46,6 +46,8 @@ fixes:
       +}
       +Person.create();
       ```
+related:
+  - actions-name-clash
 ---
 
 `create()` makes an instance and sets the values that you pass. Anything that changes the class itself has to come earlier.
