@@ -26,6 +26,25 @@ fixes:
       "@ember/test-helpers": "^3.0.3"
     steps: |
       ember-qunit 7 needs ember-source 4. On ember-source 3.28, use `ember-qunit` 6.2 with `@ember/test-helpers` 2.9.
+reproductions:
+  - packages:
+      ember-cli: "5.0.0"
+      ember-qunit: "8.0.1"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@5.0.0 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev ember-qunit@8.0.1
+    files:
+      tests/unit/example-test.js: |
+        import { module, test } from 'qunit';
+
+        module('Unit | example', function () {
+          test('it works', function (assert) {
+            assert.ok(true);
+          });
+        });
+    run: "npx ember test"
 related:
   - ember-qunit-no-tests-were-run
   - ember-qunit-unmet-peer-dependencies

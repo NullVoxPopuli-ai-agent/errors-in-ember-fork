@@ -18,6 +18,40 @@ fixes:
       ```
 
       If `qunit-dom` is not in the `devDependencies` of the app, install it.
+reproductions:
+  - packages:
+      ember-qunit: "5.1.5"
+      qunit-dom: "1.6.0"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev ember-qunit@5.1.5 qunit-dom@1.6.0
+    files:
+      tests/test-helper.js: |
+        import Application from 'my-app/app';
+        import config from 'my-app/config/environment';
+        import { setApplication } from '@ember/test-helpers';
+        import { start } from 'ember-qunit';
+
+        setApplication(Application.create(config.APP));
+
+        start();
+      tests/integration/example-test.js: |
+        import { module, test } from 'qunit';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+
+        module('Integration | example', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(hbs`<p>hi</p>`);
+            assert.dom('p').exists();
+          });
+        });
+    run: "npx ember test"
 related:
   - ember-qunit-test-container-missing
 links:
