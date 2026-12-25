@@ -189,7 +189,7 @@ export class ErrorSearch extends Component<Signature> {
       // Tests wait for the file too, because Ember does not know about this promise.
       const text = await waitForPromise(file.text());
 
-      this.projects.uploaded = projectFromPackageJson(text, this.args.blueprints);
+      this.projects.uploaded = projectFromPackageJson(text);
       this.uploadProblem = "";
       this.blueprint = "";
       this.writeUrl();

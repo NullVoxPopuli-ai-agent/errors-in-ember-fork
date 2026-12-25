@@ -30,10 +30,7 @@ const blueprints: Blueprints = {
 };
 
 function upload(dependencies: Record<string, string>) {
-  return projectFromPackageJson(
-    JSON.stringify({ name: "my-app", devDependencies: dependencies }),
-    blueprints,
-  );
+  return projectFromPackageJson(JSON.stringify({ name: "my-app", devDependencies: dependencies }));
 }
 
 function error(slug: string, ...conflicts: Partial<Conflict>[]): ErrorSummary {
@@ -72,11 +69,10 @@ module("Unit | project", function () {
     assert.true(canPrint(project, { package: "never-looked-up" }), "unknown");
   });
 
-  test("a project without ember-source gets the errors of every version", function (assert) {
+  test("the blueprint of an addon without ember-source gets the errors of every version", function (assert) {
     const addon = { ...vite, direct: { "@embroider/addon-dev": "^8.0.0" } };
 
     assert.true(canPrint(projectFromBlueprint(addon, blueprints), { package: "ember-source" }));
-    assert.true(canPrint(upload(addon.direct), { package: "ember-source", versions: "<4.0.0" }));
   });
 
   test("a package.json can print what its versions print", function (assert) {
@@ -87,7 +83,9 @@ module("Unit | project", function () {
     assert.false(canPrint(project, { package: "ember-source", versions: ">=5.0.0" }));
     assert.true(canPrint(project, { package: "ember-concurrency", versions: ">=4.0.0" }));
     assert.false(canPrint(project, { package: "ember-data" }), "not listed");
-    assert.true(canPrint(project, { package: "@embroider/macros" }), "a dependency can bring it");
+    assert.false(canPrint(project, { package: "@embroider/macros" }), "a dependency can bring it");
+    assert.false(canPrint(project, { package: "never-looked-up" }), "unknown, and not listed");
+    assert.true(canPrint(project, { package: "pnpm" }), "a tool");
   });
 
   test("versions that are not ranges", function (assert) {
@@ -103,12 +101,9 @@ module("Unit | project", function () {
   });
 
   test("files that are not the package.json of an app", function (assert) {
-    assert.throws(() => projectFromPackageJson("{", blueprints), /not valid JSON/);
-    assert.throws(() => projectFromPackageJson("null", blueprints), /lists no dependencies/);
-    assert.throws(
-      () => projectFromPackageJson('{"name":"x"}', blueprints),
-      /lists no dependencies/,
-    );
+    assert.throws(() => projectFromPackageJson("{"), /not valid JSON/);
+    assert.throws(() => projectFromPackageJson("null"), /lists no dependencies/);
+    assert.throws(() => projectFromPackageJson('{"name":"x"}'), /lists no dependencies/);
   });
 
   test("an error that needs versions of other packages", function (assert) {
@@ -145,16 +140,22 @@ module("Unit | project", function () {
     );
   });
 
-  test("the packages of a classic build need ember-cli", function (assert) {
-    const classicWithBroccoli = { ...classic, indirect: { broccoli: ["3.5.2"] } };
-    const project = (dependencies: Record<string, string>) =>
-      projectFromPackageJson(JSON.stringify({ dependencies }), {
-        lookedUp: ["broccoli"],
-        blueprints: [classicWithBroccoli],
-      });
+  test("a package that always comes with another one", function (assert) {
+    assert.false(canPrint(upload({ "ember-source": "~7.5.0" }), { package: "broccoli" }));
+    assert.true(canPrint(upload({ "ember-cli": "~7.5.0" }), { package: "broccoli" }));
+    assert.true(canPrint(upload({ "@babel/core": "^7.0.0" }), { package: "@babel/parser" }));
+  });
 
-    assert.false(canPrint(project({ "ember-source": "~7.5.0" }), { package: "broccoli" }));
-    assert.true(canPrint(project({ "ember-cli": "~7.5.0" }), { package: "broccoli" }));
+  test("the packages of ember-data", function (assert) {
+    const old = { package: "ember-data", versions: "<5.0.0" };
+
+    assert.false(canPrint(upload({ "ember-source": "~4.12.0" }), old));
+    assert.true(canPrint(upload({ "@ember-data/model": "~4.12.0" }), old));
+    assert.false(canPrint(upload({ "@ember-data/model": "~5.3.0" }), old));
+    assert.false(canPrint(upload({ "@warp-drive/core": "~5.8.0" }), old));
+    assert.true(canPrint(upload({ "@warp-drive/core": "~5.8.0" }), { package: "ember-data" }));
+    assert.true(canPrint(upload({ "ember-data": "~4.12.0" }), { package: "@ember-data/adapter" }));
+    assert.false(canPrint(upload({ "ember-data": "~4.12.0" }), { package: "@warp-drive/ember" }));
   });
 
   test("conflicts, certain ones first", function (assert) {

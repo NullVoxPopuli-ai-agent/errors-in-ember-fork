@@ -119,7 +119,7 @@ Run `pnpm check:upstream` to find linked pull requests that have merged or close
 
 ## Affected apps
 
-The filters for a blueprint and a package.json hide an error when the app has other versions of the package that prints it. Add `affects` when the error also depends on other packages.
+The filters for a blueprint and a package.json hide an error when the app does not have the package that prints it, or has other versions of it. A package that always comes with another one, such as `@babel/parser` with `@babel/core`, is in the list `parts` of `app/utils/project.ts`. Add `affects` when the error also depends on other packages.
 
 ```yaml
 affects:
