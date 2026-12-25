@@ -10,6 +10,9 @@ fixes:
     version: "^7.10.2"
     steps: |
       Install once with the override, remove it, and install again. The lockfile then keeps the new version.
+affects:
+  - packages:
+      "ember-cli": "*"
 related:
   - node-version-incompatible
 links:

@@ -12,6 +12,10 @@ fixes:
       "rollup": "^4.6.0"
     steps: |
       Check the other Rollup plugins of the addon too, because some of them also need a new version for Rollup 4.
+affects:
+  - packages:
+      "@embroider/addon-dev": "*"
+      "rollup": "<4.6.0"
 links:
   - title: "embroider-build/embroider issue 2081"
     url: https://github.com/embroider-build/embroider/issues/2081

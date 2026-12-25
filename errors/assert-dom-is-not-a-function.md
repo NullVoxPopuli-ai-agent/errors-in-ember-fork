@@ -18,6 +18,9 @@ fixes:
       ```
 
       If `qunit-dom` is not in the `devDependencies` of the app, install it.
+affects:
+  - packages:
+      "ember-qunit": "<6.0.0"
 reproductions:
   - packages:
       ember-qunit: "5.1.5"

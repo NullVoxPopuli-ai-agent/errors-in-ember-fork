@@ -156,6 +156,20 @@ void test("reads conflicts, which need more than one condition", () => {
   ]);
 });
 
+void test("reads the apps that an error affects", () => {
+  const add = (yaml: string) => valid.replace("fixes:", `affects:\n${yaml}\nfixes:`);
+
+  assert.deepEqual(parseEntry("an-error", valid).affects, []);
+  assert.deepEqual(parseEntry("an-error", add('  - packages: { a: "<3" }')).affects, [
+    { packages: { a: "<3" }, without: [] },
+  ]);
+  assert.deepEqual(problems(add('  - packages: { a: "new" }\n  - { packages: {}, note: x }')), [
+    'affects[0].packages.a "new" is not a semver range',
+    'affects[1].unknown field "note"',
+    "affects[1].packages is empty",
+  ]);
+});
+
 void test("needs a body and a kebab-case name", () => {
   assert.deepEqual(problems(valid.replace("Because of **reasons**.", ""), "An_Error"), [
     "file name is not kebab-case",

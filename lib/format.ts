@@ -7,6 +7,7 @@ import semver from "semver";
 import { parse } from "yaml";
 
 import type {
+  Affected,
   Awaited,
   Conflict,
   ErrorEntry,
@@ -57,6 +58,7 @@ const entryKeys = [
   "stage",
   "messages",
   "fixes",
+  "affects",
   "conflicts",
   "awaiting",
   "reproductions",
@@ -298,12 +300,8 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     };
   });
 
-  const conflicts = list(data, "conflicts").map((item, index): Conflict | undefined => {
-    const where = `conflicts[${index}].`;
-
-    if (!isFields(item)) return void problems.push(`conflicts[${index}] has no fields`);
-    unknownKeys(item, ["packages", "without", "note"], where);
-
+  /** Reads the packages that an app has and doesn't have, for `affects` and `conflicts`. */
+  function affected(item: Fields, where: string): Affected | undefined {
     const { packages } = item;
     const without = list(item, "without", where).filter(isText);
 
@@ -317,11 +315,39 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
 
     for (const [name, value] of Object.entries(ranges)) range(value, `${where}packages.${name}`);
 
-    if (Object.keys(ranges).length < (without.length > 0 ? 1 : 2)) {
+    return { packages: ranges, without };
+  }
+
+  const affects = list(data, "affects").map((item, index): Affected | undefined => {
+    const where = `affects[${index}].`;
+
+    if (!isFields(item)) return void problems.push(`affects[${index}] has no fields`);
+    unknownKeys(item, ["packages", "without"], where);
+
+    const found = affected(item, where);
+
+    if (found && Object.keys(found.packages).length === 0) {
+      problems.push(`${where}packages is empty`);
+    }
+
+    return found;
+  });
+
+  const conflicts = list(data, "conflicts").map((item, index): Conflict | undefined => {
+    const where = `conflicts[${index}].`;
+
+    if (!isFields(item)) return void problems.push(`conflicts[${index}] has no fields`);
+    unknownKeys(item, ["packages", "without", "note"], where);
+
+    const found = affected(item, where);
+
+    if (!found) return;
+
+    if (Object.keys(found.packages).length < (found.without.length > 0 ? 1 : 2)) {
       problems.push(`${where}packages needs two packages, or one and a "without"`);
     }
 
-    return { packages: ranges, without, note: text(item, "note", where) };
+    return { ...found, note: text(item, "note", where) };
   });
 
   const reproductions = list(data, "reproductions").map((item, index): Reproduction | undefined => {
@@ -401,6 +427,7 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     messages: messages.filter((message) => message !== undefined),
     fixes: fixes.filter((fix) => fix !== undefined),
     awaiting: awaiting.filter((item) => item !== undefined),
+    affects: affects.filter((item) => item !== undefined),
     conflicts: conflicts.filter((item) => item !== undefined),
     reproductions: reproductions.filter((item) => item !== undefined),
     related,

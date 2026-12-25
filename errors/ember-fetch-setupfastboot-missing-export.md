@@ -11,6 +11,9 @@ fixes:
     url: https://rfcs.emberjs.com/id/1065-remove-ember-fetch
     steps: |
       Remove `ember-fetch`, remove `import fetch from "fetch"`, and use the global `fetch`.
+affects:
+  - packages:
+      "ember-fetch": "*"
 reproductions:
   - packages:
       ember-fetch: "8.1.2"

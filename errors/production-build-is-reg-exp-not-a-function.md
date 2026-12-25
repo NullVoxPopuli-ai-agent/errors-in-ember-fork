@@ -16,6 +16,9 @@ fixes:
     when: "You have ember-source 3.28, which needs ember-cli 4.12 or older"
     steps: |
       Build on Node.js 22 or older. Development builds and tests also work on Node.js 24.
+affects:
+  - packages:
+      "ember-cli": "<5.0.0"
 reproductions:
   - packages:
       ember-cli: "4.12.3"

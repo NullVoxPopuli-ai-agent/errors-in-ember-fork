@@ -67,6 +67,14 @@ fixes:
       "ember-cli": "~4.12.2"
     steps: |
       ember-qunit 7 and 8 ask for ember-source 4, but these versions don't. Call `loadTests()` in `tests/test-helper.js`.
+affects:
+  - packages:
+      "ember-qunit": "<9.0.0"
+  - packages:
+      "@ember/test-helpers": "<3.0.3"
+  - packages:
+      "ember-qunit": "<9.2.0"
+      "qunit": ">=3.0.0"
 conflicts:
   - packages:
       ember-qunit: ">=5.0.0 <7.0.0"

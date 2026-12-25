@@ -16,6 +16,9 @@ fixes:
     when: "You did not add any of these plugins"
     package: "ember-cli-babel"
     version: "^7.26.10"
+affects:
+  - packages:
+      "ember-cli": "*"
 related:
   - ember-cli-babel-duplicate-plugin
   - decorator-initializer-not-transformed

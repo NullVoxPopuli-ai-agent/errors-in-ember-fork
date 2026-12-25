@@ -13,6 +13,9 @@ fixes:
     replacement: "ember-cli-terser"
     steps: |
       In `ember-cli-build.js`, rename the options from `ember-cli-uglify` to `ember-cli-terser`, and `uglify` inside them to `terser`.
+affects:
+  - packages:
+      "ember-cli-uglify": "*"
 links:
   - title: "ember-cli/ember-cli issue 9290"
     url: https://github.com/ember-cli/ember-cli/issues/9290

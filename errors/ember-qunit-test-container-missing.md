@@ -23,6 +23,9 @@ fixes:
         </div>
       </div>
       ```
+affects:
+  - packages:
+      "ember-qunit": "<6.0.0"
 reproductions:
   - title: "ember-source 3.28"
     packages:

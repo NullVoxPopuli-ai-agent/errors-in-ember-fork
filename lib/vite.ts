@@ -39,6 +39,7 @@ export function errorEntries(folder: string): Plugin {
             versions,
           })),
           fixes: [...new Set(entry.fixes.map((fix) => fix.kind))],
+          affects: entry.affects,
           conflicts: entry.conflicts,
         };
       });

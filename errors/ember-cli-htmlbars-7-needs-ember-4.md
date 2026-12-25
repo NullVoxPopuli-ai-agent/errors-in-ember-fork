@@ -17,6 +17,9 @@ fixes:
     packages:
       "ember-source": ">=4.0.0"
       "ember-cli-htmlbars": "^7.0.1"
+affects:
+  - packages:
+      "ember-source": "<4.0.0"
 conflicts:
   - packages:
       ember-cli-htmlbars: ">=7.0.0"

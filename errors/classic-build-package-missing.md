@@ -24,6 +24,10 @@ fixes:
     when: "`requirejs is not defined`"
     steps: |
       Add `loader.js` to `devDependencies`.
+affects:
+  - packages:
+      "ember-cli": "*"
+    without: ["@embroider/vite"]
 reproductions:
   - title: Without ember-cli-htmlbars
     packages:

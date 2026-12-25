@@ -30,6 +30,10 @@ fixes:
     when: You want to keep the test helper as it is
     packages:
       "ember-qunit": "^8.1.1"
+affects:
+  - packages:
+      "ember-qunit": "*"
+    without: ["vite"]
 reproductions:
   - packages:
       ember-qunit: "9.3.0"

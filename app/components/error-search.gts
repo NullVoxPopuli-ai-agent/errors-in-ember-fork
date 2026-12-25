@@ -11,6 +11,7 @@ import { ErrorText } from "#components/error-text.gts";
 import { InlineCode } from "#components/inline-code.gts";
 import { fixLabel, fixLabels } from "#utils/labels.ts";
 import {
+  canHave,
   canPrint,
   findConflicts,
   projectFromBlueprint,
@@ -20,6 +21,7 @@ import { createSearch } from "#utils/search.ts";
 
 import type { Blueprint, Blueprints, ErrorSummary, FixKind } from "#app/types.ts";
 import type ProjectService from "#services/project.ts";
+import type { Project } from "#utils/project.ts";
 
 /** A longer search, such as a pasted log, does not go in the URL. */
 const MAX_SHARED_QUERY = 500;
@@ -91,16 +93,32 @@ export class ErrorSearch extends Component<Signature> {
     return uploaded ? findConflicts(uploaded, this.args.errors) : [];
   }
 
-  @cached
-  get results() {
-    const { project } = this;
-
+  find(project: Project | undefined) {
     return this.search(
       this.query,
       (message) =>
         (!this.package || message.package === this.package) &&
         (!project || canPrint(project, message)),
-    ).filter(({ error }) => !this.fix || error.fixes.some((kind) => kind === this.fix));
+    ).filter(
+      ({ error }) =>
+        (!this.fix || error.fixes.some((kind) => kind === this.fix)) &&
+        (!project || canHave(project, error)),
+    );
+  }
+
+  @cached
+  get results() {
+    return this.find(this.project);
+  }
+
+  /** The best match of a search, when the project hides it. It must not disappear silently. */
+  @cached
+  get hidden() {
+    if (!this.project || !this.query.trim()) return;
+
+    const [best] = this.find(undefined);
+
+    return this.results.some(({ error }) => error === best?.error) ? undefined : best?.error;
   }
 
   get count() {
@@ -263,7 +281,13 @@ export class ErrorSearch extends Component<Signature> {
           {{#if this.project}}
             that the dependencies of
             <strong>{{this.project.name}}</strong>
-            can cause
+            can cause.
+            {{#if this.hidden}}
+              The best match for this text,
+              <LinkTo @route="error" @model={{this.hidden.slug}}><InlineCode
+                  @text={{this.hidden.title}}
+                /></LinkTo>, should not happen with these versions.
+            {{/if}}
           {{/if}}
         </p>
         {{#if this.projects.uploaded}}

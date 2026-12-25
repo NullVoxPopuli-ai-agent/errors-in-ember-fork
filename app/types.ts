@@ -57,12 +57,16 @@ export interface Reproduction {
   result?: string | undefined;
 }
 
-/** Versions that cause the error when an app has them together. */
-export interface Conflict {
+/** The dependencies that an app needs to have the error. */
+export interface Affected {
   /** Semver ranges. The app has every one of these packages. */
   packages: Record<string, string>;
   /** The app has none of these packages. */
   without: string[];
+}
+
+/** Versions that cause the error when an app has them together. */
+export interface Conflict extends Affected {
   note?: string | undefined;
 }
 
@@ -77,6 +81,8 @@ export interface ErrorEntry {
   stage: Stage;
   messages: Message[];
   fixes: Fix[];
+  /** Any one item is enough. Empty when the messages alone tell which apps have the error. */
+  affects: Affected[];
   conflicts: Conflict[];
   awaiting: Awaited[];
   reproductions: Reproduction[];
@@ -93,6 +99,7 @@ export interface ErrorSummary {
   stage: Stage;
   messages: Pick<Message, "text" | "package" | "versions">[];
   fixes: FixKind[];
+  affects: Affected[];
   conflicts: Conflict[];
 }
 
