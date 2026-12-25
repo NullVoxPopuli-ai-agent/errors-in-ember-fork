@@ -26,7 +26,7 @@ fixes:
   - kind: realign-dependencies
     packages:
       "ember-template-imports": "^4.4.0"
-      "ember-source=>": "3.28.0"
+      "ember-source": ">=3.28.0"
       "ember-cli-htmlbars": "^6.3.0"
     steps: |
       The message lists the packages that are too old. `ember-cli-htmlbars` 7 is needed with ember-source 7.
