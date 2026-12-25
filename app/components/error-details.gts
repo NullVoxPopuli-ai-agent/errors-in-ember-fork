@@ -2,13 +2,14 @@ import { LinkTo } from "@ember/routing";
 import { trustHTML } from "@ember/template";
 import errors from "virtual:errors";
 
+import { CodeBlock } from "#components/code-block.gts";
 import { CopyButton } from "#components/copy-button.gts";
 import { ErrorText } from "#components/error-text.gts";
 import { InlineCode } from "#components/inline-code.gts";
 import { commandsFor } from "#utils/commands.ts";
 import { fixLabel, stageLabel } from "#utils/labels.ts";
 
-import type { ErrorEntry, Fix } from "#app/types.ts";
+import type { ErrorEntry, Fix, Reproduction } from "#app/types.ts";
 import type { TOC } from "@ember/component/template-only";
 
 function titleOf(slug: string) {
@@ -30,6 +31,12 @@ function fixSummary(fix: Fix) {
   );
 }
 
+function versionsOf({ packages }: Reproduction) {
+  return Object.entries(packages)
+    .map((entry) => entry.join(" "))
+    .join(", ");
+}
+
 const Contents = <template>
   <nav aria-labelledby="contents">
     <h2 id="contents">On this page</h2>
@@ -44,6 +51,9 @@ const Contents = <template>
           {{/each}}
         </ul>
       </li>
+      {{#if @entry.reproductions.length}}
+        <li><a href="#reproduction-steps">Reproduction steps</a></li>
+      {{/if}}
       {{#if @entry.related.length}}
         <li><a href="#related-errors">Related errors</a></li>
       {{/if}}
@@ -137,13 +147,7 @@ export const ErrorDetails = <template>
                 <p class="when"><strong>When:</strong> <InlineCode @text={{fix.when}} /></p>
               {{/if}}
               {{#each (commandsFor fix) as |command|}}
-                <figure>
-                  <figcaption>
-                    {{command.label}}
-                    <CopyButton @text={{command.code}} @label={{command.label}} />
-                  </figcaption>
-                  <pre><code>{{command.code}}</code></pre>
-                </figure>
+                <CodeBlock @label={{command.label}} @code={{command.code}} />
               {{/each}}
               {{#if fix.steps}}
                 <div class="prose">{{trustHTML fix.steps}}</div>
@@ -155,6 +159,28 @@ export const ErrorDetails = <template>
           {{/each}}
         </ol>
       </section>
+
+      {{#if @entry.reproductions.length}}
+        <section>
+          <h2 id="reproduction-steps">Reproduction steps</h2>
+          {{#each @entry.reproductions as |reproduction|}}
+            <details>
+              <summary>
+                {{#if reproduction.title}}<InlineCode @text={{reproduction.title}} />, with{{else}}With{{/if}}
+                {{versionsOf reproduction}}
+              </summary>
+              <CodeBlock @label="In an empty folder" @code={{reproduction.project}} />
+              {{#each reproduction.files as |file|}}
+                <CodeBlock @label={{file.path}} @code={{file.content}} />
+              {{/each}}
+              <CodeBlock @label="In the project" @code={{reproduction.run}} />
+              {{#if reproduction.result}}
+                <div class="prose">{{trustHTML reproduction.result}}</div>
+              {{/if}}
+            </details>
+          {{/each}}
+        </section>
+      {{/if}}
 
       {{#if @entry.related.length}}
         <section>
@@ -276,17 +302,18 @@ export const ErrorDetails = <template>
       margin: 0.35rem 0 0;
     }
 
-    figure {
-      margin: 1rem 0 0;
+    details {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
     }
 
-    figcaption {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.35rem;
-      color: var(--muted);
-      font-size: 0.875rem;
+    details + details {
+      margin-top: 0.75rem;
+    }
+
+    summary {
+      cursor: pointer;
     }
 
     .edit {

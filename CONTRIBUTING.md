@@ -40,15 +40,16 @@ Quote a `text` or `title` that contains a backtick, a colon or a `#`, because YA
 
 ## Fields
 
-| Field      | Needed | What it is                                                                        |
-| ---------- | ------ | --------------------------------------------------------------------------------- |
-| `title`    | yes    | What went wrong, in plain words. Not a copy of the error text                     |
-| `stage`    | yes    | When it appears: `install`, `build`, `types`, `lint`, `boot`, `runtime` or `test` |
-| `messages` | yes    | Every exact wording. See below                                                    |
-| `fixes`    | yes    | What to do, most likely fix first. See below                                      |
-| `related`  | no     | File names of other entries, without `.md`                                        |
-| `links`    | no     | `title` and `url` of further reading                                              |
-| body       | yes    | Why the error happens                                                             |
+| Field           | Needed | What it is                                                                        |
+| --------------- | ------ | --------------------------------------------------------------------------------- |
+| `title`         | yes    | What went wrong, in plain words. Not a copy of the error text                     |
+| `stage`         | yes    | When it appears: `install`, `build`, `types`, `lint`, `boot`, `runtime` or `test` |
+| `messages`      | yes    | Every exact wording. See below                                                    |
+| `fixes`         | yes    | What to do, most likely fix first. See below                                      |
+| `reproductions` | no     | Steps that make the error happen. See below                                       |
+| `related`       | no     | File names of other entries, without `.md`                                        |
+| `links`         | no     | `title` and `url` of further reading                                              |
+| body            | yes    | Why the error happens                                                             |
 
 ## Messages
 
@@ -85,3 +86,36 @@ Each fix has a `kind`. Use `when` to say who the fix is for, if there is more th
 - `packages` maps package names to semver ranges, such as `"@ember/test-helpers": "^5.0.0"`.
 - `parent` limits a pin to the copy that this package depends on.
 - `replacement` is the npm package to install instead of the addon.
+
+## Reproductions
+
+Add a reproduction only when you ran it and saw the error text. Someone with an empty folder must be able to follow it, or run it as a script.
+
+```yaml
+reproductions:
+  - packages:
+      ember-source: "7.4.2"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.4.2
+    files:
+      app/templates/application.gjs: |
+        <template>{{this.oops}}</template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+```
+
+| Field      | Needed | What it is                                                                                   |
+| ---------- | ------ | -------------------------------------------------------------------------------------------- |
+| `packages` | yes    | The exact versions, in quotes, of the packages that matter. No ranges                        |
+| `project`  | yes    | Shell commands that make the project in an empty folder. End inside the project folder       |
+| `files`    | no     | Files to write before `run`: a map of paths in the project to their whole content            |
+| `run`      | yes    | Shell commands, in the project folder, that show the error                                   |
+| `result`   | no     | Markdown: what to open or look at, when the error is not in the output of `run`              |
+| `title`    | no     | What sets this one apart, when an entry has more than one, such as the wording that it shows |
+
+- Pin the generator and each package that matters in the commands, so that they still work after new releases.
+- To change or delete a generated file, write it whole in `files`, or use a command in `run`, such as `npm pkg set` or `rm`.
+- Many entries can use the same `project`. Repeat it in each one, so that every page is complete.

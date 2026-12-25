@@ -6,7 +6,7 @@ import { Marked } from "marked";
 import semver from "semver";
 import { parse } from "yaml";
 
-import type { ErrorEntry, Fix, FixKind, Link, Message, Stage } from "../app/types.ts";
+import type { ErrorEntry, Fix, FixKind, Link, Message, Reproduction, Stage } from "../app/types.ts";
 
 function escapeHtml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -42,7 +42,7 @@ const required: Record<FixKind, (keyof Fix)[]> = {
   "change-code": ["steps"],
 };
 
-const entryKeys = ["title", "stage", "messages", "fixes", "related", "links"];
+const entryKeys = ["title", "stage", "messages", "fixes", "reproductions", "related", "links"];
 const messageKeys = ["text", "package", "versions", "source", "note"];
 const fixKeys = [
   "kind",
@@ -226,6 +226,53 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
 
   if (fixes.length === 0) problems.push("fixes is empty");
 
+  const reproductions = list(data, "reproductions").map((item, index): Reproduction | undefined => {
+    const where = `reproductions[${index}].`;
+
+    if (!isFields(item)) return void problems.push(`reproductions[${index}] has no fields`);
+    unknownKeys(item, ["title", "packages", "project", "files", "run", "result"], where);
+
+    const { packages, files = {} } = item;
+    const project = text(item, "project", where);
+    const run = text(item, "run", where);
+    const result = text(item, "result", where);
+
+    if (item["project"] === undefined) problems.push(`${where}project is missing`);
+    if (item["run"] === undefined) problems.push(`${where}run is missing`);
+
+    if (!isFields(files) || !Object.values(files).every((content) => typeof content === "string")) {
+      return void problems.push(`${where}files is not a map of paths to file contents`);
+    }
+
+    for (const path of Object.keys(files)) {
+      if (path.startsWith("/") || path.split("/").includes("..")) {
+        problems.push(`${where}files.${path} is not a path inside of the project`);
+      }
+    }
+
+    if (!isFields(packages) || Object.keys(packages).length === 0) {
+      return void problems.push(`${where}packages is not a map of package names to exact versions`);
+    }
+
+    for (const [name, version] of Object.entries(packages)) {
+      if (!isText(version) || semver.valid(version) === null) {
+        problems.push(`${where}packages.${name} is not an exact version, such as "1.2.3"`);
+      }
+    }
+
+    return {
+      title: text(item, "title", where),
+      packages: packages as Record<string, string>,
+      project: project ?? "",
+      files: Object.entries(files as Record<string, string>).map(([path, content]) => ({
+        path,
+        content: content.trimEnd(),
+      })),
+      run: run ?? "",
+      result: result && markdown(result),
+    };
+  });
+
   const links = list(data, "links").map((link, index): Link | undefined => {
     const where = `links[${index}].`;
 
@@ -255,6 +302,7 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     stage,
     messages: messages.filter((message) => message !== undefined),
     fixes: fixes.filter((fix) => fix !== undefined),
+    reproductions: reproductions.filter((item) => item !== undefined),
     related,
     links: links.filter((link) => link !== undefined),
     body: markdown(body),

@@ -18,6 +18,22 @@ const entry: ErrorEntry = {
     { kind: "pin-dependency", package: "dep", version: "1.2.3", when: "It is indirect" },
     { kind: "change-code", steps: "<p>Import <code>thing</code></p>" },
   ],
+  reproductions: [
+    {
+      packages: { "ember-cli": "5.1.0", vite: "8.0.0" },
+      project: "make it",
+      files: [{ path: "app/a.js", content: "let a;" }],
+      run: "run it",
+      result: "<p>Look</p>",
+    },
+    {
+      title: "In `tests`",
+      packages: { "ember-cli": "5.1.0" },
+      project: "make it",
+      files: [],
+      run: "test it",
+    },
+  ],
   related: [],
   links: [{ title: "Guide", url: "https://example.com/" }],
   body: "<p>Because of <em>reasons</em></p>",
@@ -53,11 +69,41 @@ module("Rendering | ErrorDetails", function (hooks) {
 
     assert.deepEqual(
       links.map((link) => link.textContent),
-      ["What you see", "Why it happens", "Solution", "It is indirect", "Change code", "Read more"],
+      [
+        "What you see",
+        "Why it happens",
+        "Solution",
+        "It is indirect",
+        "Change code",
+        "Reproduction steps",
+        "Read more",
+      ],
     );
 
     for (const link of [...links, ...findAll("header a")]) {
       assert.dom(link.getAttribute("href")).exists();
     }
+  });
+
+  test("reproduction steps are collapsed, and optional", async function (assert) {
+    await render(<template><ErrorDetails @entry={{entry}} /></template>);
+
+    assert.dom("details").exists({ count: 2 }).doesNotHaveAttribute("open");
+    assert.dom("details:first-of-type summary").hasText("With ember-cli 5.1.0, vite 8.0.0");
+    assert.dom("details:last-of-type summary").hasText("In tests, with ember-cli 5.1.0");
+
+    assert.dom("details:first-of-type figure").exists({ count: 3 });
+    assert
+      .dom("details:first-of-type figure:nth-of-type(2)")
+      .includesText("app/a.js")
+      .includesText("let a;");
+    assert.dom("details:last-of-type figure").exists({ count: 2 });
+
+    const without = { ...entry, reproductions: [] };
+
+    await render(<template><ErrorDetails @entry={{without}} /></template>);
+
+    assert.dom("details").doesNotExist();
+    assert.dom("#reproduction-steps").doesNotExist();
   });
 });

@@ -26,6 +26,26 @@ fixes:
     url: https://github.com/NullVoxPopuli/undeprecate-inject-from-at-ember-service
     steps: |
       This Babel plugin rewrites the import for you. Add it to the Babel config that compiles your dependencies. Its README shows the config for `ember-cli-build.js`.
+reproductions:
+  - packages:
+      ember-source: "7.4.2"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.4.2
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { inject } from "@ember/service";
+
+        export default class Application extends Component {
+          @inject router;
+
+          <template>{{this.router.currentURL}}</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: Deprecation guide
     url: https://deprecations.emberjs.com/id/importing-inject-from-ember-service

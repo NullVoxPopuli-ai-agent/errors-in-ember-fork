@@ -31,6 +31,31 @@ fixes:
     when: The value has to be set
     steps: |
       Set it where the change starts, such as in an event handler, and not in a getter, a constructor or a helper.
+reproductions:
+  - packages:
+      ember-source: "7.4.2"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.4.2
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { tracked } from "@glimmer/tracking";
+
+        export default class Application extends Component {
+          @tracked count = 0;
+
+          get next() {
+            this.count += 1;
+            return this.count;
+          }
+
+          <template>{{this.next}}</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: Autotracking in depth
     url: https://guides.emberjs.com/release/in-depth-topics/autotracking-in-depth/
