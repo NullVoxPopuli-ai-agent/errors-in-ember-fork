@@ -57,6 +57,10 @@ messages:
   - text: "unsupported syntax for `eval` parameter to `template`. It must be an object method or a function."
     package: "babel-plugin-ember-template-compilation"
     versions: ">=2.1.0"
+  - text: "placeholders inside a template string are not supported"
+    package: "babel-plugin-ember-template-compilation"
+    versions: ">=1.0.0"
+    note: "When a function such as `precompileTemplate` gets the template string."
 fixes:
   - kind: change-code
     steps: |
@@ -70,6 +74,28 @@ fixes:
       ```
 
       A template can't have `${…}` in it. In a `.gjs` file, `<template>` does all of this for you.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      babel-plugin-ember-template-compilation: "4.0.2"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+      pnpm add -D babel-plugin-ember-template-compilation@4.0.2
+    files:
+      app/templates/application.gjs: |
+        import Demo from '../components/demo';
+
+        <template><Demo /></template>
+      app/components/demo.js: |
+        import { precompileTemplate } from '@ember/template-compilation';
+
+        const name = 'Zoey';
+
+        export default precompileTemplate(`Hello ${name}`);
+    run: pnpm build
 ---
 
 Babel compiles the template while it builds, when no variable has a value yet. It only needs to see the names.

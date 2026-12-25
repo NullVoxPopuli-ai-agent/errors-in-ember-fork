@@ -59,6 +59,21 @@ fixes:
       +  …
       +</div>
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <div>
+            <p>Hello</p>
+        </template>
+    run: pnpm build
 ---
 
 Glimmer needs well-formed templates, and it does not repair them the way that a browser does. A `<` in plain text also starts a tag, so write it as `&lt;`.

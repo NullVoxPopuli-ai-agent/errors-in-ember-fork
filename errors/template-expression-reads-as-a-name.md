@@ -37,6 +37,20 @@ fixes:
       | `{{@a - 1}}`, `{{typeof @a}}`, `{{new Date}}` | a getter or a function in the module |
       | `{{format (@a as string)}}` | `{{format @a}}`, with the type in the signature |
       | `{{await @promise}}` | `getPromiseState` from `reactiveweb/get-promise-state`, or load it in a route |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>{{@open ? "Open" : "Closed"}}</p>
+        </template>
+    run: pnpm build
 related:
   - template-javascript-syntax
   - strict-template-value-not-in-scope

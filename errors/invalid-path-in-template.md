@@ -31,6 +31,20 @@ fixes:
       ```
 
       To read a key with other characters, use `{{get @data "my-key"}}`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>{{#if ("open")}}Open{{/if}}</p>
+        </template>
+    run: pnpm build
 ---
 
 Parentheses call a helper, and a string or a number is not a helper.

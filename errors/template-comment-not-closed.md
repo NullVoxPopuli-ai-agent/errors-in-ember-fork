@@ -33,6 +33,21 @@ fixes:
       ```
 
       If there is no comment, look for four braces, such as `{{{{name}}}}`. Write `{{name}}`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          {{!-- A comment }}
+          <p>Hello</p>
+        </template>
+    run: pnpm build
 ---
 
 A comment that starts with `{{!--` can contain `}}`, so only `--}}` ends it. The parser reads to the end of the template to find it, and then fails at the place where the comment starts.

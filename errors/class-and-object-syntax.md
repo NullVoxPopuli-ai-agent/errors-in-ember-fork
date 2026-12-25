@@ -15,6 +15,9 @@ messages:
   - text: "Invalid shorthand property initializer. (${line}:${column})"
     package: "@babel/parser"
     note: "For `name = value` in `.extend({ })`. Seen in 7.16.12 and later."
+  - text: "[PARSE_ERROR] Expected `;` but found `${character}`"
+    package: "vite"
+    note: "For `name: value` in a class in a `.js` file, from `vite build`. Seen in 8.4.6."
 fixes:
   - kind: change-code
     when: "The code is in a class"
@@ -44,6 +47,28 @@ fixes:
          close() {},
        });
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+      pnpm add -D vite@8.4.6
+    files:
+      app/templates/application.gjs: |
+        import Demo from '../components/demo';
+
+        <template><Demo /></template>
+      app/components/demo.js: |
+        import Component from '@glimmer/component';
+
+        export default class Demo extends Component {
+          name: 'Zoey';
+        }
+    run: pnpm build
 related:
   - super-in-wrong-place
   - gjs-parse-error

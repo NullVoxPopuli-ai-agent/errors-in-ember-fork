@@ -100,6 +100,21 @@ fixes:
       ```
 
       Where the code uses `Size` as a type, write `(typeof Size)[keyof typeof Size]`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <button type="button" {{on "click" @save}}>{{label}}</button>
+          <Icon />
+        </template>
+    run: pnpm build
 ---
 
 In a `<template>` tag, every name comes from JavaScript. Nothing is looked up in `app/components` or `app/helpers`.
