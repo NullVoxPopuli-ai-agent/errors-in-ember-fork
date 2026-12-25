@@ -44,6 +44,28 @@ fixes:
       +@tracked name = "";
       +get label() { return this.name; }
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { tracked } from "@glimmer/tracking";
+
+        export class Cart {
+          @tracked
+          get total() {
+            return 0;
+          }
+        }
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `@tracked` marks one field as something that can change. Everything that reads the field updates by itself, getters included.

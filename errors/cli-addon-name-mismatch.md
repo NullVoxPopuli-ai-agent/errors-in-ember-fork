@@ -32,6 +32,21 @@ fixes:
         name: require("./package").name,
       };
       ```
+reproductions:
+  - packages:
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 addon my-addon --skip-git --skip-npm
+      cd my-addon
+      npm install --legacy-peer-deps
+    files:
+      index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'other-addon',
+        };
+    run: npx ember build --environment=development
 ---
 
 Imports use the name from `package.json`. ember-cli used to take the other one, and since 3.4 it wants both to agree.

@@ -38,6 +38,29 @@ fixes:
       If the code has to run after an `await`, check first with `if (isDestroying(this)) return;`. In a test, `await settled()` before the end, so that the code finishes in time.
 
       In tests, call `enableDestroyableTracking()` before and `assertDestroyablesDestroyed()` after, once each.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { destroy, registerDestructor } from "@ember/destroyable";
+        import { on } from "@ember/modifier";
+
+        function connect() {
+          const socket = {};
+
+          destroy(socket);
+          registerDestructor(socket, () => {});
+        }
+
+        <template><button type="button" {{on "click" connect}}>Connect</button></template>
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 related:
   - set-on-destroyed-object
 ---

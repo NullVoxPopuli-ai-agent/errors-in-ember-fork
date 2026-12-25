@@ -28,6 +28,27 @@ fixes:
       ```
 
       Before ember-source 4.10, import both from `@ember/application`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { service } from "@ember/service";
+
+        class Cart {
+          @service router;
+        }
+
+        new Cart().router;
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - getowner-setowner-missing-from-ember-owner
 ---

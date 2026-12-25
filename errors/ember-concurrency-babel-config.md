@@ -56,6 +56,28 @@ fixes:
         await record.save();
       });
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      ember-concurrency: "5.3.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 ember-concurrency@5.3.1
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { task } from "ember-concurrency";
+        import { on } from "@ember/modifier";
+
+        export default class Application extends Component {
+          run = task(async () => {});
+
+          <template><button type="button" {{on "click" this.run}}>Run</button></template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Babel turns the async function into a generator, because a promise can't be canceled halfway. Without the plugin, nothing does that.

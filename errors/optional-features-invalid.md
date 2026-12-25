@@ -25,6 +25,21 @@ fixes:
       ```
 
       If a feature from this list is unknown, upgrade `@ember/optional-features`. If it is a feature that Ember has removed, delete the line.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      "@ember/optional-features": "2.3.0"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.@ember/optional-features=2.3.0
+      npm install --legacy-peer-deps
+    files:
+      config/optional-features.json: |
+        {
+          "no-such-feature": true
+        }
+    run: npx ember build --environment=development
 ---
 
 Each version of the addon has a fixed list of features.

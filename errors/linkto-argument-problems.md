@@ -53,6 +53,21 @@ fixes:
       | `@query` | an object, such as `(hash page=2)` |
 
       At least one of them is needed. If `@route` comes from a variable, check that it is set on the first render.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { LinkTo } from "@ember/routing";
+
+        <template><LinkTo>Home</LinkTo></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `<LinkTo>` checks its arguments when it renders.

@@ -32,6 +32,22 @@ fixes:
         browsers: ["last 1 Chrome versions", "last 1 Firefox versions", "last 1 Safari versions"],
       };
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      config/targets.js: |
+        'use strict';
+
+        module.exports = {
+          browsers: ['ie 11'],
+        };
+    run: npx ember build --environment=development
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/3-0-browser-support-policy

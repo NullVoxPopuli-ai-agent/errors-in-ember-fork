@@ -79,6 +79,28 @@ fixes:
       ```
 
       In a classic class, call it: `fullName: computed("first", "last", function () { … })`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { computed } from "@ember/object";
+
+        export class Cart {
+          @computed("items")
+          total() {
+            return 0;
+          }
+        }
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `computed` works both as a decorator and as a function. The message says which of the two it saw, and what was missing.

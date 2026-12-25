@@ -61,6 +61,25 @@ fixes:
       ```bash
       npx ember-no-implicit-this-codemod app
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        {{name}}
+      app/controllers/application.js: |
+        import Controller from '@ember/controller';
+
+        export default class ApplicationController extends Controller {
+          name = 'Ada';
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - attempted-to-resolve-nothing-was-found
 links:

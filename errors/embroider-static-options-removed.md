@@ -68,3 +68,5 @@ fixes:
 ---
 
 Embroider 4 always treats addons and ember-source as static. One option replaced the three for components, helpers and modifiers.
+
+`@embroider/compat` 4.1.30 ignores `staticHelpers`, `staticComponents` and `staticModifiers` without a message. The errors about them come from `@embroider/core`, when something passes it the options directly.

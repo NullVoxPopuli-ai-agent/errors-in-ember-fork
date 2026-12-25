@@ -29,6 +29,12 @@ messages:
   - text: "Expected a helper definition to be passed as the second parameter to invokeHelper, but no helper manager was found. The definition value that was passed was `${definition}`. Did you use setHelperManager to associate a helper manager with this value?"
     package: "ember-source"
     versions: ">=3.23.0 <6.4.0"
+  - text: "Attempted to load a component, but there wasn't a component manager associated with the definition. The definition was: ${definition}"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "Attempted to use a value as a component, but it was not an object or function. Component definitions must be objects or functions with an associated component manager. The value was: ${definition}"
+    package: "ember-source"
+    versions: ">=3.25.0"
 fixes:
   - kind: change-code
     when: "The value is undefined"
@@ -55,6 +61,41 @@ fixes:
     url: "https://github.com/NullVoxPopuli/ember-functions-as-modifiers-polyfill"
     steps: |
       Or wrap it in `modifier()` from `ember-modifier`.
+reproductions:
+  - title: "Expected a dynamic component definition, but received an object or function that did not…"
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+
+        export default class Application extends Component {
+          panel = { name: "Panel" };
+
+          <template><this.panel /></template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+  - title: "Attempted to load a component, but there wasn't a component manager associated with the…"
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        const Panel = {};
+
+        <template><Panel /></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - variable-shadows-html-element
 ---

@@ -41,6 +41,34 @@ fixes:
         useAddonConfigModule: false,
       });
       ```
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+      "@embroider/compat": "4.1.30"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add -D @embroider/compat@4.1.30
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "keywords": ["ember-addon"]
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'my-addon',
+
+          contentFor(type) {
+            return type === 'app-boot' ? '// my-addon' : '';
+          },
+        };
+    run: |
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      pnpm build
 ---
 
 With Vite, `index.html` and the config module are files in your app. An addon can no longer change them behind your back.

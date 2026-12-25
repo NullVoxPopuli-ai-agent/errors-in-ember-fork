@@ -103,6 +103,27 @@ fixes:
       -@computed("user.{first, last}")
       +@computed("user.{first,last}")
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject, { computed } from "@ember/object";
+
+        export const Person = EmberObject.extend({
+          fullName: computed("name.{first, last}", function () {
+            return "";
+          }),
+        });
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `user.{first,last}` is short for two keys. Ember splits it with a simple rule that does not allow spaces or a second level.

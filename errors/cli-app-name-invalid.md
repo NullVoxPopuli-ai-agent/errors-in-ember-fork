@@ -18,6 +18,13 @@ fixes:
   - kind: change-config
     steps: |
       Do not use `test`, `ember`, `ember-cli`, `app`, `addon`, `application`, `vendor`, `public`, a name with a dot, or a name that starts with a number. For a folder that exists, run `ember init` in it.
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+    project: |
+      mkdir work
+      cd work
+    run: npx -y ember-cli@7.5.0 new test --skip-git --skip-npm
 ---
 
 The name becomes the first part of every import in the app, so it can't be the same as another module.

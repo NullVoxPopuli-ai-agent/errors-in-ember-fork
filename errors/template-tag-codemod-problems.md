@@ -41,6 +41,22 @@ fixes:
       | Unable to resolve | Install the package, or fix the name in the template |
 
       Make sure that the app builds before you run the codemod, and commit first.
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+      "@embroider/template-tag-codemod": "1.4.3"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+    files:
+      app/components/panel.hbs: |
+        Panel
+      app/components/panel.gjs: |
+        <template>Panel</template>
+    run: |
+      pnpm build
+      pnpm dlx @embroider/template-tag-codemod@1.4.3 --reusePrebuild --renderTests false --routeTemplates false --components "app/components/**/*.{js,ts,hbs}"
 ---
 
 The codemod builds the app to find out what each name in a template stands for. Anything that is unclear there stops it.

@@ -26,6 +26,40 @@ fixes:
     when: "Another addon needs it"
     steps: |
       Add `ember-fetch` to the `dependencies` of the app.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli-fastboot: "4.1.5"
+      fastboot: "4.1.5"
+      ember-fetch: "8.1.2"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli-fastboot=4.1.5 devDependencies.ember-fetch=8.1.2
+      npm install --legacy-peer-deps
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "version": "1.0.0",
+          "keywords": [
+            "ember-addon"
+          ],
+          "dependencies": {
+            "ember-fetch": "^8.1.2"
+          }
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'my-addon',
+        };
+    run: |
+      npm uninstall --legacy-peer-deps ember-fetch
+      npm install --legacy-peer-deps --prefix lib/my-addon
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      npx ember build --environment=development
 ---
 
 `ember-fetch` is a polyfill for browsers without `fetch`. All browsers that Ember supports have it now.

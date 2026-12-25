@@ -22,6 +22,25 @@ fixes:
   - kind: change-code
     steps: |
       Put it on a native getter that a classic `computed` depends on. Remove it from fields with `@tracked` and from getters with `@computed`, because those already work with `computed`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { dependentKeyCompat } from "@ember/object/compat";
+
+        export class Cart {
+          @dependentKeyCompat total = 0;
+        }
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 A classic computed property can't see changes of a native getter. `@dependentKeyCompat` connects the two, so it only makes sense on a getter.

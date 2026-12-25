@@ -25,6 +25,24 @@ fixes:
       ```
 
       A class that does not extend an Ember class works with `new`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { NativeArray } from "@ember/array";
+        import { A } from "@ember/array";
+
+        export const names = new A(["Ada"]);
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: object-new-constructor"
     url: https://deprecations.emberjs.com/id/object-new-constructor

@@ -23,6 +23,25 @@ fixes:
     when: "The import is in an addon"
     steps: |
       Upgrade the addon. ember-data 3 and other addons from the Ember 3 era import this module, and later releases do not.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import EmberError from '@ember/error';
+
+        export function initialize() {
+          return new EmberError('Not found');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/deprecate-ember-error

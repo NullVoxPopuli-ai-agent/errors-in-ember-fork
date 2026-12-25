@@ -49,6 +49,26 @@ fixes:
       ```hbs
       <div class="card" ...attributes {{on "click" this.open}}>{{yield}}</div>
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@ember/component";
+
+        class Panel extends Component {
+          tagName = "";
+          classNameBindings = ["active"];
+        }
+
+        <template><Panel /></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `tagName: ""` means that the component has no wrapper element. Then there is nothing to put a class, an id or an event on.

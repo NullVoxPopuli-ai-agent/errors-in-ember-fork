@@ -26,6 +26,24 @@ fixes:
       ```
 
       "for a method that doesn't exist" means that the function you passed is undefined.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { schedule } from "@ember/runloop";
+        import { on } from "@ember/modifier";
+
+        const run = () => schedule("sync", () => {});
+
+        <template><button type="button" {{on "click" run}}>Run</button></template>
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
 The run loop has a fixed set of queues. The `sync` queue was removed after ember-source 3.10.

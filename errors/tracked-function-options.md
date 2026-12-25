@@ -50,6 +50,26 @@ fixes:
     url: "https://github.com/NullVoxPopuli/ember-tracked-as-function-polyfill"
     steps: |
       `tracked(value)` is built in from 7.3 on. Add `ember-tracked-as-function-polyfill/babel-plugin` to the Babel config of each package that uses it.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { tracked } from "@glimmer/tracking";
+        import EmberObject from "@ember/object";
+
+        export const Person = EmberObject.extend({
+          name: tracked({ value: "Ada", initializer: () => "Ada" }),
+        });
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 ember-source 7.3 lets you call `tracked()` outside of a class. In older versions the same call fails with the messages of `@tracked`.

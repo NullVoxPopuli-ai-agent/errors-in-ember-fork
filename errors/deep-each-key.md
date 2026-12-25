@@ -57,6 +57,29 @@ fixes:
       ```
 
       If the class has to stay classic, add a computed property on the item, and depend on that: `orders.@each.customerName`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject, { computed } from "@ember/object";
+
+        export const Cart = EmberObject.extend({
+          total: computed("orders.@each.item.price", function () {
+            return 0;
+          }),
+        });
+
+        Cart.create({ orders: [] }).total;
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `@each` watches one property of each item. A key such as `orders.@each.customer.name` never updated the way that it reads.

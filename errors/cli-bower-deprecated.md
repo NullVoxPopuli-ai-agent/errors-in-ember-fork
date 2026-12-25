@@ -63,6 +63,19 @@ fixes:
     when: "An addon uses Bower"
     steps: |
       Such an addon is from before 2017. If it has no newer version, replace it.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      ember-cli: "4.12.3"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.ember-cli=4.12.3
+      npm install --legacy-peer-deps
+    files:
+      bower_components/cart/cart.js: |
+        // cart
+    run: npx ember build --environment=development
 links:
   - title: "Deprecation guide: ember-cli-building-bower-packages"
     url: https://deprecations.emberjs.com/id/ember-cli-building-bower-packages

@@ -44,6 +44,37 @@ fixes:
       -babel: { includePolyfill: true },
       +"ember-cli-babel": { includePolyfill: true },
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+      ember-cli: "3.28.6"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12 devDependencies.ember-cli=3.28.6
+      npm install --legacy-peer-deps
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "version": "1.0.0",
+          "keywords": [
+            "ember-addon"
+          ],
+          "dependencies": {
+            "ember-cli-babel": "^5.2.8"
+          }
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'my-addon',
+        };
+    run: |
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      npm install --legacy-peer-deps --prefix lib/my-addon
+      npx ember build --environment=development
 ---
 
 `ember-cli-babel` 5 is from 2015. ember-cli 5 no longer has the code that worked around it.

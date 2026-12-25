@@ -35,6 +35,23 @@ fixes:
     when: "`PromiseProxyMixin`"
     steps: |
       Use `getPromiseState` from `reactiveweb`, `TrackedAsyncData` from `ember-async-data`, or keep the loading state in tracked properties.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import ObjectProxy from "@ember/object/proxy";
+
+        ObjectProxy.create({ content: { name: "Ada" } });
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: deprecate-array-proxy"
     url: https://deprecations.emberjs.com/id/deprecate-array-proxy

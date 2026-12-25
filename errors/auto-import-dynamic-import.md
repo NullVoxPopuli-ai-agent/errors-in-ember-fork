@@ -45,6 +45,27 @@ fixes:
     when: "You need to load files of your own app"
     steps: |
       Move to Vite. There, `import("./editor.js")` and `import.meta.glob` work for the app's files.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-auto-import: "2.13.2"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-auto-import=2.13.2
+      npm install --legacy-peer-deps
+    files:
+      app/routes/index.js: |
+        import Route from '@ember/routing/route';
+
+        export default class IndexRoute extends Route {
+          model() {
+            const name = 'cart';
+
+            return import(name);
+          }
+        }
+    run: npx ember build --environment=development
 ---
 
 In a classic build, `ember-auto-import` handles only npm packages. The app's own files go into one bundle, so it can't split them.

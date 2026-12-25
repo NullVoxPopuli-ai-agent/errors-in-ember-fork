@@ -27,6 +27,19 @@ fixes:
       -<Input @enter={{mut this.open false}} />
       +<Input @enter={{this.close}} />
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>{{mut "name"}}</template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `mut` makes a function that sets a path. A call such as `(mut (get …))` with a value that is computed has nothing to set.

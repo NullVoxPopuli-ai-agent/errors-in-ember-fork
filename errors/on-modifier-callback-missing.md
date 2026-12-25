@@ -100,6 +100,21 @@ fixes:
         <button type="button" {{on "click" @onRemove}}>Remove</button>
       {{/if}}
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { on } from "@ember/modifier";
+
+        <template><button type="button" {{on "click" @onSave}}>Save</button></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `{{on "click" this.save}}` needs a function at the moment it renders. A value of `undefined` usually means a wrong name, or an argument that was not passed.

@@ -25,6 +25,33 @@ fixes:
       ```
 
       If a child cancels its parent on purpose, call the child with `.unlinked()`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      ember-concurrency: "5.3.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 ember-concurrency@5.3.1
+      sed -i 's|plugins: \[\[|plugins: ["ember-concurrency/async-arrow-task-transform", [|' babel.config.js
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { task } from "ember-concurrency";
+        import { on } from "@ember/modifier";
+
+        export default class Application extends Component {
+          child = task(async () => {});
+
+          run = task(async () => {
+            this.child.linked().perform();
+          });
+
+          <template><button type="button" {{on "click" this.run.perform}}>Run</button></template>
+        }
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
 `linked()` ends the child when the parent ends. That needs a parent that waits.

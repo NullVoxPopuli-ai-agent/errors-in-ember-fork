@@ -20,6 +20,26 @@ fixes:
     when: "The import is in an addon"
     steps: |
       Upgrade the addon. If it has no newer release, patch the import with `pnpm patch`, or move off the addon.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      "@ember/string": "3.1.1"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.@ember/string=3.1.1
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { htmlSafe } from '@ember/string';
+
+        export function initialize() {
+          return htmlSafe('<b>Ada</b>');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - ember-string-module-missing
 ---

@@ -86,6 +86,55 @@ fixes:
       ```
 
       In a handler, call `next(context.request)`, not `next(context)`, and return its result.
+reproductions:
+  - title: "The Fetch handler expects the request to have a URL, none was provided."
+    packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+    files:
+      app/templates/application.gjs: |
+        import Component from '@glimmer/component';
+        import { service } from '@ember/service';
+
+        export default class Application extends Component {
+          @service store;
+
+          constructor() {
+            super(...arguments);
+            this.store.request({});
+          }
+
+          <template><p>Loaded</p></template>
+        }
+    run: pnpm start
+    result: Open the page, and look at the browser console.
+  - title: "Invalid Request passed to `RequestManager.request(<request>)`. The following issues were…"
+    packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+    files:
+      app/templates/application.gjs: |
+        import Component from '@glimmer/component';
+        import { service } from '@ember/service';
+
+        export default class Application extends Component {
+          @service store;
+
+          constructor() {
+            super(...arguments);
+            this.store.request({ url: '/users/1', method: 'FETCH' });
+          }
+
+          <template><p>Loaded</p></template>
+        }
+    run: pnpm start
+    result: Open the page, and look at the browser console.
 ---
 
 Handlers run in order, and each can pass the request on. `Fetch` goes last because it sends it.

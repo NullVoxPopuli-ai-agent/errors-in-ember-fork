@@ -84,6 +84,26 @@ reproductions:
         });
     run: |
       npx ember test
+  - title: "An import in the app"
+    packages:
+      ember-source: "3.28.12"
+      loader.js: "4.7.0"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12 devDependencies.loader.js=4.7.0
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { getOwner } from '@ember/owner';
+
+        export function initialize() {
+          return getOwner({});
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 `getOwner` and `setOwner` used to be exported only from `@ember/application`. ember-source 4.10 added `@ember/owner`, and newer releases of addons import from there. An older ember-source has no module with that name.

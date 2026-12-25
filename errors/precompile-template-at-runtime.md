@@ -23,6 +23,27 @@ fixes:
       ```
 
       This module exists from ember-source 7.0 on. In classic builds, use `app.import("node_modules/ember-source/dist/ember-template-compiler.js")`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/run.js: |
+        import * as compilation from "@ember/template-compilation";
+
+        const { precompileTemplate } = compilation;
+
+        precompileTemplate("Panel", { strictMode: true });
+      app/templates/application.gjs: |
+        import "../run";
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `hbs` and `<template>` disappear in the build, and Babel replaces them with compiled templates. This message appears when a file skipped that step.

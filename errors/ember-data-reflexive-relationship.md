@@ -27,6 +27,35 @@ fixes:
       ```
 
       Use `inverse: null` if the two sides are not connected, as with "similar products".
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+      ember-data: "3.28.13"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12 devDependencies.ember-data=3.28.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { hasMany } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @hasMany('user') friends;
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { inject as service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.createRecord('user').get('friends');
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - ember-data-relationship-options-required
 ---

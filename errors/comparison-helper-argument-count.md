@@ -56,6 +56,19 @@ fixes:
       -{{#if (not @a @b)}}
       +{{#if (not (or @a @b))}}
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>{{if (eq 1) "same" "different"}}</template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 ember-source 7.1 has these helpers built in. They are stricter than the addon that had them before.

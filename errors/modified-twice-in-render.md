@@ -14,6 +14,39 @@ fixes:
   - kind: change-code
     steps: |
       Compute the value in one place, before the page renders. A getter or a computed property does that.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        {{person.name}}
+        {{panel-child person=person}}
+      app/components/panel-child.js: |
+        import Component from '@ember/component';
+
+        export default Component.extend({
+          didReceiveAttrs() {
+            this._super(...arguments);
+            this.get('person').set('name', 'Grace');
+          },
+        });
+      app/controllers/application.js: |
+        import Controller from '@ember/controller';
+        import EmberObject from '@ember/object';
+
+        export default Controller.extend({
+          init() {
+            this._super(...arguments);
+            this.set('person', EmberObject.create({ name: 'Ada' }));
+          },
+        });
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - update-after-use-in-same-computation
 ---

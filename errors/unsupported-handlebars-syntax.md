@@ -84,6 +84,18 @@ fixes:
       | `{{.}}` | the block param: `{{#each @items as \|item\|}}{{item}}` |
       | `{{^if}}…{{/if}}` | `{{#unless}}…{{/unless}}` |
       | `{{user/name}}` | `{{this.user.name}}` |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>{{../name}}</template>
+    run: pnpm build
 ---
 
 Glimmer templates look like Handlebars, but `this` never changes inside a block. The Handlebars features that depend on that do not exist.

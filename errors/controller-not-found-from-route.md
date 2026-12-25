@@ -14,6 +14,25 @@ fixes:
   - kind: change-code
     steps: |
       Create the controller file, or move the shared state to a service. A service exists from the start, and a generated controller only exists after its route was entered.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/routes/application.js: |
+        import Route from "@ember/routing/route";
+
+        export default class ApplicationRoute extends Route {
+          beforeModel() {
+            this.controllerFor("cart");
+          }
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `controllerFor` returns only controllers that exist. Ember makes a default controller when a route is entered for the first time.

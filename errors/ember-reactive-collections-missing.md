@@ -29,6 +29,26 @@ fixes:
     version: ">=6.8.0"
     steps: |
       `trackedArray`, `trackedObject`, `trackedMap`, `trackedSet`, `trackedWeakMap` and `trackedWeakSet` are built in from 6.8 on.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      loader.js: "4.7.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.loader.js=4.7.0
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { trackedArray } from '@ember/reactive/collections';
+
+        export function initialize() {
+          return trackedArray();
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 ember-source 6.8 added `trackedArray` and the other tracked collections in `@ember/reactive/collections`. Older versions do not have the module.

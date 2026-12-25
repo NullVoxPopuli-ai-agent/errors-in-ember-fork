@@ -40,6 +40,24 @@ fixes:
       Use the same major version of both, and build again. `distPath` has to point to the output of `ember build`.
 
       `index.html` needs `<!-- EMBER_CLI_FASTBOOT_HEAD -->` and `<!-- EMBER_CLI_FASTBOOT_BODY -->`, which `{{content-for "head"}}` and `{{content-for "body"}}` add.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      fastboot: "4.1.5"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      check.js: |
+        const FastBoot = require('fastboot');
+
+        new FastBoot({ distPath: 'dist' });
+    run: |
+      npm install --legacy-peer-deps --no-save fastboot@4.1.5
+      npx ember build
+      node check.js
 ---
 
 `ember-cli-fastboot` writes a manifest into the build, and `fastboot` reads it on the server.

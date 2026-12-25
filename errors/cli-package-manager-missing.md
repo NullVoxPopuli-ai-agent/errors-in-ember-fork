@@ -72,6 +72,17 @@ fixes:
       ```
 
       ember-cli chooses the tool from the lockfile. Delete lockfiles of tools that you don't use, or pass `--npm`, `--yarn` or `--pnpm`.
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+    project: |
+      mkdir work
+      cd work
+    run: |
+      mkdir bin
+      ln -s "$(command -v node)" bin/node
+      npm install --silent --prefix cli ember-cli@7.5.0
+      PATH="$PWD/bin:/bin" node cli/node_modules/ember-cli/bin/ember new my-app --skip-git --pnpm
 ---
 
 `ember install`, `ember new` and `ember addon` call the package manager for you.

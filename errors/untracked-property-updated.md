@@ -30,6 +30,36 @@ fixes:
 
       set(record, "isOpen", true);
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { computed } from "@ember/object";
+        import { on } from "@ember/modifier";
+
+        export default class Application extends Component {
+          count = 0;
+
+          @computed("count")
+          get double() {
+            return this.count * 2;
+          }
+
+          add = () => {
+            this.count++;
+          };
+
+          <template><button type="button" {{on "click" this.add}}>{{this.double}}</button></template>
+        }
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
-A template or a computed property read the value through `get` or a classic class. A plain assignment does not tell Ember that it changed, so the page would keep the old value.
+A computed property or an observer names this property as one that it depends on, as in `@computed("count")`. A plain assignment does not tell Ember that it changed, so the page would keep the old value.

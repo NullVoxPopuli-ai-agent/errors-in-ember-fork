@@ -26,6 +26,18 @@ fixes:
       ```
 
       If `package.json` has `"type": "module"`, name the file `ember-cli-build.cjs`, a name that ember-cli knows since 4.9. An app without v1 addons on Vite does not need the file, or `ember build`.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: |
+      rm -r ember-cli-build.js
+      npx ember build --environment=development
 ---
 
 `ember build` and `ember serve` run the function from this file.

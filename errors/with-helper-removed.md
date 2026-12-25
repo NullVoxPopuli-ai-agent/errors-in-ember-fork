@@ -42,6 +42,19 @@ fixes:
       +  {{/let}}
       +{{/if}}
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        {{#with "Ada" as |name|}}{{name}}{{/with}}
+    run: npx ember serve
+    result: Open the page, and look at the terminal.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/ember-glimmer-with-syntax

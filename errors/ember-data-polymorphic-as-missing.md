@@ -47,9 +47,54 @@ fixes:
       // app/models/post.js and app/models/photo.js
       @hasMany("comment", { async: false, inverse: "subject", as: "commentable" }) comments;
       ```
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      ember-data: "4.11.3"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.ember-data=4.11.3
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { hasMany } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @hasMany('animal', { async: false, inverse: 'owner', polymorphic: true }) animals;
+        }
+      app/models/dog.js: |
+        import Model, { belongsTo } from '@ember-data/model';
+
+        export default class DogModel extends Model {
+          @belongsTo('user', { async: false, inverse: 'animals' }) owner;
+        }
+      app/models/animal.js: |
+        import Model, { belongsTo } from '@ember-data/model';
+
+        export default class AnimalModel extends Model {
+          @belongsTo('user', { async: false, inverse: 'animals' }) owner;
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { inject as service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            const dog = this.store.createRecord('dog');
+
+            return this.store.createRecord('user', { animals: [dog] });
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/ember-data-non-explicit-relationships
 ---
 
 Older versions checked with a shared parent class or a mixin. Newer ones compare the definitions, so both have to agree.
+
+If the shared type is a model of its own, the relationship in that model needs `as` too.

@@ -34,6 +34,21 @@ fixes:
       ```
 
       An instance initializer gets the application instance, and calls `instance.lookup("service:foo")`.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2
+      npm install --legacy-peer-deps
+    files:
+      app/initializers/run.js: |
+        export function initialize(container, application) {}
+
+        export default { name: 'run', initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 Ember 1.13 split the container from the registry, and initializers have taken one argument since 2.1. ember-source 3.0 removed the old arguments.

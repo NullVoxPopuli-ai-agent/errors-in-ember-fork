@@ -50,6 +50,43 @@ fixes:
       ```
 
       With `@query`, the component needs the store. Pass it as `@store`.
+reproductions:
+  - title: "No store was provided to the <Request> component. Either provide a store via the @store…"
+    packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+      "@warp-drive/ember": "5.8.2"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add -D @warp-drive/ember@5.8.2
+    files:
+      app/templates/application.gjs: |
+        import { Request } from '@warp-drive/ember';
+
+        const query = { url: '/users/1' };
+
+        <template><Request @query={{query}} /></template>
+    run: |
+      rm -r app/services/store.js
+      pnpm start
+    result: Open the page, and look at the browser console.
+  - title: "No idle block provided for <Request> component, and no query or request was provided."
+    packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+      "@warp-drive/ember": "5.8.2"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add -D @warp-drive/ember@5.8.2
+    files:
+      app/templates/application.gjs: |
+        import { Request } from '@warp-drive/ember';
+
+        <template><Request /></template>
+    run: pnpm start
+    result: Open the page, and look at the browser console.
 ---
 
 The component either follows a request that you started, or starts one by itself.

@@ -18,6 +18,29 @@ fixes:
         Resolver = Resolver;
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-resolver: "12.0.1"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-resolver=12.0.1
+      npm install --legacy-peer-deps
+    files:
+      app/app.js: |
+        import Application from '@ember/application';
+        import Resolver from 'ember-resolver';
+        import loadInitializers from 'ember-load-initializers';
+        import config from 'my-app/config/environment';
+
+        export default class App extends Application {
+          Resolver = Resolver;
+        }
+
+        loadInitializers(App, config.modulePrefix);
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 The resolver puts `modulePrefix` before each path that it looks up, as in `my-app/services/cart`.

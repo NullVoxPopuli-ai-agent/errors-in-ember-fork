@@ -57,6 +57,19 @@ fixes:
       ```
 
       On `<LinkTo>`, use `@disabled` in place of `@disabledWhen`.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Input @id="name" />
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: ember-built-in-components-legacy-arguments"
     url: https://deprecations.emberjs.com/id/ember-built-in-components-legacy-arguments

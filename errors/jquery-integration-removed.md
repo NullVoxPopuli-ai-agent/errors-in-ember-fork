@@ -63,6 +63,22 @@ fixes:
       ```js
       import jQuery from "jquery";
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      config/optional-features.json: |
+        {
+          "application-template-wrapper": false,
+          "jquery-integration": true,
+          "template-only-glimmer-components": true
+        }
+    run: npx ember build --environment=development
 ---
 
 Ember 3 put `this.$()` on components and `Ember.$` on the global. ember-source 4.0 removed both, and it throws when the `jquery-integration` feature is still on.
