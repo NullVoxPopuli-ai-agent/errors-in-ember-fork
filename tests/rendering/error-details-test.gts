@@ -43,4 +43,21 @@ module("Rendering | ErrorDetails", function (hooks) {
     assert.dom("ol > li:first-child figure").exists({ count: 3 });
     assert.dom("ol > li:last-child").includesText("Import thing");
   });
+
+  test("the contents and the jump link lead to parts of the page", async function (assert) {
+    await render(<template><ErrorDetails @entry={{entry}} /></template>);
+
+    assert.dom("header a").hasText("Jump to solution").hasAttribute("href", "#solution");
+
+    const links = findAll("nav a");
+
+    assert.deepEqual(
+      links.map((link) => link.textContent),
+      ["What you see", "Why it happens", "Solution", "It is indirect", "Change code", "Read more"],
+    );
+
+    for (const link of [...links, ...findAll("header a")]) {
+      assert.dom(link.getAttribute("href")).exists();
+    }
+  });
 });
