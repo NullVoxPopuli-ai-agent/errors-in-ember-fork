@@ -35,7 +35,11 @@ fixes:
       }
       ```
 
+      If the code has to run after an `await`, check first with `if (isDestroying(this)) return;`. In a test, `await settled()` before the end, so that the code finishes in time.
+
       In tests, call `enableDestroyableTracking()` before and `assertDestroyablesDestroyed()` after, once each.
+related:
+  - set-on-destroyed-object
 ---
 
 After an object starts to go away, nothing can be added to its cleanup.

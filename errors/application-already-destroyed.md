@@ -80,8 +80,48 @@ messages:
     note: "An assertion, in development builds only. The console shows `Assertion Failed: ` before it."
 fixes:
   - kind: change-code
+    when: "A test ends while async code still runs"
     steps: |
-      Create a new application for each test. `setupApplicationTest` does this for you. If you call `Application.create()` or `destroy()` yourself, do not share the result between tests.
+      Wait for the async work before the test ends:
+
+      ```diff
+       test("saves the user", async function (assert) {
+         await render(<template><SaveButton /></template>);
+         document.querySelector("button").click();
+      +  await settled();
+       });
+      ```
+
+      `settled` comes from `@ember/test-helpers`. `await click(...)`, `await render(...)` and `await visit(...)` already call it.
+
+      `settled()` only waits for work that it knows about. It does not see a plain promise or `await`, so wrap that in the app code:
+
+      ```js
+      import { waitForPromise } from "@ember/test-waiters";
+
+      const user = await waitForPromise(fetchUser());
+      ```
+  - kind: change-code
+    when: "Async code uses the container after an `await`"
+    steps: |
+      After every `await`, check that the object still exists before you use a service, the owner or anything else from the container:
+
+      ```js
+      import { isDestroying } from "@ember/destroyable";
+
+      const user = await fetchUser();
+      if (isDestroying(this)) return;
+      this.router.transitionTo("user", user.id);
+      ```
+
+      `isDestroying` stays `true` after the object is destroyed, so one check is enough. An `ember-concurrency` task stops by itself, and needs no check.
+  - kind: change-code
+    when: "You call `Application.create()` or `destroy()` yourself"
+    steps: |
+      Create a new application for each test, and do not share the result between tests. `setupApplicationTest` handles this for you.
+related:
+  - set-on-destroyed-object
+  - ember-data-store-destroyed
 ---
 
-Most often a test destroyed the app and a later test, or an unfinished request, still held on to it.
+Usually async code is still running when a test ends. The test destroys the app, then the code continues after its `await` and uses something that no longer exists. The error can show up in a later test, which did nothing wrong.

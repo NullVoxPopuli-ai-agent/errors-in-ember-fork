@@ -74,10 +74,48 @@ messages:
     versions: ">=4.8.8 <4.9.0 || >=4.11.3"
 fixes:
   - kind: change-code
+    when: "A test ends while async code still runs"
     steps: |
-      Await every request before the test ends: `await render(…)`, `await click(…)` and `await settled()`. In the app, do not use a record after `unloadRecord()` or after its route is gone.
+      Wait for the async work before the test ends:
+
+      ```diff
+       test("saves the user", async function (assert) {
+         await render(<template><SaveButton /></template>);
+         document.querySelector("button").click();
+      +  await settled();
+       });
+      ```
+
+      `settled` comes from `@ember/test-helpers`. `await click(...)`, `await render(...)` and `await visit(...)` already call it.
+
+      `settled()` only waits for work that it knows about. It does not see a plain promise or `await`, so wrap that in the app code:
+
+      ```js
+      import { waitForPromise } from "@ember/test-waiters";
+
+      const user = await waitForPromise(fetchUser());
+      ```
+  - kind: change-code
+    when: "Async code uses the store after an `await`"
+    steps: |
+      After every `await`, check that the object still exists before you use a service, the owner or anything else from the container:
+
+      ```js
+      import { isDestroying } from "@ember/destroyable";
+
+      const user = await fetchUser();
+      if (isDestroying(this)) return;
+      this.store.pushPayload(user);
+      ```
+
+      `isDestroying` stays `true` after the object is destroyed, so one check is enough. An `ember-concurrency` task stops by itself, and needs no check.
+  - kind: change-code
+    when: "The message is about a record in a disconnected state"
+    steps: |
+      Do not use a record after `unloadRecord()`.
 related:
   - set-on-destroyed-object
+  - application-already-destroyed
 links:
   - title: "Deprecation guide: ember-data-rsvp-unresolved-async"
     url: https://deprecations.emberjs.com/id/ember-data-rsvp-unresolved-async
