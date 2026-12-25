@@ -7,7 +7,22 @@ messages:
 
       	* @ember/test-helpers: `${range}`; it was resolved to `${version}`
     package: ember-qunit
-    note: "Reproduced with ember-qunit 5.1.5 and 6.2.0. ember-qunit 9.3.0 no longer checks."
+    versions: ">=5.0.0 <8.0.0"
+    note: "Newer versions don't check. The mismatch then only shows up in the package manager."
+  - text: |-
+      ember-qunit has the following unmet peerDependencies:
+
+      	* @ember/test-helpers: `>=3.0.3`; it was resolved to `${version}`
+      	* ember-source: `>=4.0.0`; it was resolved to `${version}`
+    package: ember-qunit
+    versions: ">=7.0.0 <8.0.0"
+    note: "ember-qunit 7 on ember-source 3.28."
+  - text: 'peer @ember/test-helpers@">=3.0.3" from ember-qunit@${version}'
+    package: npm
+    note: "Part of an `ERESOLVE` error, with ember-qunit 7 or newer and `@ember/test-helpers` 2."
+  - text: 'peer ember-source@"^4.0.0 || ^5.0.0" from @ember/test-helpers@${version}'
+    package: npm
+    note: "Part of an `ERESOLVE` error, with `@ember/test-helpers` 3 on ember-source 3.28 or 6."
   - text: "✕ unmet peer @ember/test-helpers@${range}: found ${version}"
     package: pnpm
 fixes:
@@ -16,6 +31,13 @@ fixes:
     packages:
       "ember-qunit": "^9.2.1"
       "@ember/test-helpers": "^5.8.1"
+  - kind: realign-dependencies
+    when: You have ember-source 5 or 6
+    packages:
+      "ember-qunit": "^9.3.0"
+      "@ember/test-helpers": "^5.8.1"
+    steps: |
+      Tested with ember-source 5.4 and 6.4. ember-qunit 9 needs a call to `loadTests()` in `tests/test-helper.js`.
   - kind: realign-dependencies
     when: You have ember-source 4.12
     packages:
@@ -26,7 +48,22 @@ fixes:
     packages:
       "ember-qunit": "^5.1.5"
       "@ember/test-helpers": "^2.9.3"
+    steps: |
+      `ember-qunit` 6.2 works as well, after an upgrade to `ember-auto-import` 2.
+  - kind: realign-dependencies
+    when: You have ember-source 3.28 and want the newest ember-qunit
+    packages:
+      "ember-qunit": "^9.3.0"
+      "@ember/test-helpers": "^5.8.1"
+      "ember-auto-import": "^2.13.2"
+      "webpack": "^5.0.0"
+      "ember-cli": "~4.12.2"
+    steps: |
+      ember-qunit 7 and 8 ask for ember-source 4, but these versions don't. Call `loadTests()` in `tests/test-helper.js`.
 related:
+  - ember-qunit-no-tests-were-run
+  - testem-cannot-detect-test-framework
+  - v2-addon-needs-auto-import
   - npm-eresolve-peer-dependency
   - pnpm-unmet-peer-dependencies
   - ember-cli-cleanup-error

@@ -19,11 +19,16 @@ fixes:
       loadTests();
       start();
       ```
+
+      Only do this together with the upgrade. In ember-qunit 8, `start()` loads the tests as well, so every test runs twice.
+
+      ember-qunit 9 also stopped checking `Ember.onerror` by itself. To keep that test, call `setupEmberOnerrorValidation()` from `ember-qunit` before `loadTests()`.
   - kind: realign-dependencies
     when: You want to keep the test helper as it is
     packages:
       "ember-qunit": "^8.1.1"
 related:
+  - testem-cannot-detect-test-framework
   - ember-qunit-unmet-peer-dependencies
 ---
 

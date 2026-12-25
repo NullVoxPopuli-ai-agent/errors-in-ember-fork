@@ -11,6 +11,14 @@ messages:
   - text: "To use these addons, your app needs ember-auto-import >= 2: ${map}"
     package: "ember-auto-import"
     versions: ">=2.0.0"
+  - text: "To use these addons, your app needs ember-auto-import >= 2: ember-qunit"
+    package: "ember-auto-import"
+    versions: ">=2.0.0"
+    note: "Comes from the upgrade to ember-qunit 6 or 7 in an app that has ember-auto-import 1. ember-cli 3.28 apps start with 1.12."
+  - text: "${parentName} has ember-auto-import ${autoImportVersion} which is not new enough to use ember-qunit. It needs to upgrade to >=2.0"
+    package: "@embroider/addon-shim"
+    versions: ">=0.40.0"
+    note: "The same problem with ember-qunit 8 or newer."
 fixes:
   - kind: realign-dependencies
     packages:
@@ -30,4 +38,4 @@ fixes:
       Vite loads v2 addons by itself, without `ember-auto-import`.
 ---
 
-A v2 addon is a normal npm package. A classic `ember-cli` build can only load one through `ember-auto-import`.
+A v2 addon is a normal npm package, and ember-qunit is one since version 8. ember-qunit 6 and 7 are not, but they use `ember-auto-import` 2 themselves, which has the same rule. A classic `ember-cli` build can only load one through `ember-auto-import`.
