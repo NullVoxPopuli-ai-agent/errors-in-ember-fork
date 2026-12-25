@@ -8,7 +8,7 @@ messages:
 fixes:
   - kind: realign-dependencies
     packages:
-      "@embroider/router=>": "3.0.6"
+      "@embroider/router": ">=3.0.6"
       "ember-resolver": "^13.3.0"
     steps: |
       Upgrade `ember-resolver` in the app.
