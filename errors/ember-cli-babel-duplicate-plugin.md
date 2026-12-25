@@ -26,6 +26,29 @@ fixes:
   - kind: change-config
     steps: |
       Remove `@ember-decorators/babel-transforms`, `@babel/plugin-proposal-decorators`, `@babel/plugin-proposal-class-properties` and `@babel/plugin-transform-typescript` from the addon or app that the message names. If it is from npm, upgrade it. This is a warning, and the build still works.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli-babel: "8.3.2"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli-babel=8.3.2
+      npm install --legacy-peer-deps
+    files:
+      ember-cli-build.js: |
+        'use strict';
+
+        const EmberApp = require('ember-cli/lib/broccoli/ember-app');
+
+        module.exports = function (defaults) {
+          const app = new EmberApp(defaults, {
+            babel: { plugins: [[require.resolve('@babel/plugin-proposal-decorators'), { legacy: true }]] },
+          });
+
+          return app.toTree();
+        };
+    run: npx ember build --environment=development
 ---
 
 `ember-cli-babel` brings these plugins since 7.7. Two copies can compile a decorator twice.

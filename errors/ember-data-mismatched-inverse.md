@@ -167,6 +167,65 @@ fixes:
         return super.normalize(modelClass, resourceHash);
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { hasMany } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @hasMany('pet', { async: true, inverse: 'owner' }) pets;
+        }
+      app/models/pet.js: |
+        import Model, { belongsTo } from '@ember-data/model';
+
+        export default class PetModel extends Model {
+          @belongsTo('user', { async: false, inverse: 'pets' }) owner;
+        }
+      app/adapters/application.js: |
+        import JSONAPIAdapter from '@ember-data/adapter/json-api';
+
+        export default class ApplicationAdapter extends JSONAPIAdapter {
+          async findHasMany() {
+            return {
+              data: [
+                {
+                  id: '1',
+                  type: 'pet',
+                  relationships: { owner: { data: { id: '2', type: 'user' } } },
+                },
+              ],
+            };
+          }
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            const user = this.store.push({
+              data: {
+                id: '1',
+                type: 'user',
+                relationships: { pets: { links: { related: '/users/1/pets' } } },
+              },
+            });
+
+            return user.pets;
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - ember-data-relationship-payload-shape
 ---

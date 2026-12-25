@@ -47,6 +47,29 @@ fixes:
     when: "You use WarpDrive schemas"
     steps: |
       Register the schema when the store is made: `store.schema.registerResources([BlogPostSchema])`. The `type` in the payload has to be the same as the `type` of the schema.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.createRecord('user');
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 The type can come from your code, from a payload or from a relationship. The message shows the name after ember-data changed it to its normal form.

@@ -39,6 +39,24 @@ fixes:
       ```
 
       `{{on "click" this.save.perform}}` works too.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      ember-concurrency: "5.3.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 ember-concurrency@5.3.1
+      sed -i 's|plugins: \[\[|plugins: ["ember-concurrency/async-arrow-task-transform", [|' babel.config.js
+    files:
+      app/templates/application.gjs: |
+        import perform from "ember-concurrency/helpers/perform";
+        import { on } from "@ember/modifier";
+
+        <template><button type="button" {{on "click" (perform "save")}}>Save</button></template>
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
 Tasks are objects. Their name in quotes is only a string.

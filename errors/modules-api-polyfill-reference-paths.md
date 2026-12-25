@@ -17,6 +17,10 @@ fixes:
     when: The build error names an addon
     package: ember-cli-babel
     version: "^7.26.11"
+conflicts:
+  - packages:
+      ember-cli-babel: "<7.25.0"
+      ember-cli-htmlbars: ">=6.0.0"
 reproductions:
   - packages:
       ember-cli-babel: "7.24.0"

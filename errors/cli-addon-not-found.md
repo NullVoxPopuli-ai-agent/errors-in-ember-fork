@@ -43,6 +43,28 @@ fixes:
     when: "The addon is in `lib/`"
     steps: |
       Check that its `package.json` has `"keywords": ["ember-addon"]`, that its `index.js` exports an object with `name`, and that `ember-addon.paths` in the app's `package.json` has the folder.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "keywords": ["ember-addon"]
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {};
+    run: |
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      npx ember build --environment=development
 ---
 
 ember-cli loads the `index.js` of every addon before the build starts, so one broken addon stops everything.

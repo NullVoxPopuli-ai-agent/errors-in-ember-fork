@@ -36,6 +36,49 @@ fixes:
     when: "You want to keep adapters and serializers for now"
     steps: |
       Make the store with `useLegacyStore` from `@warp-drive/legacy`, which has the old methods.
+reproductions:
+  - packages:
+      ember-source: "6.7.0"
+      ember-data: "5.8.2"
+    project: |
+      pnpm dlx ember-cli@6.7.2 new my-app --blueprint @ember-tooling/classic-build-app-blueprint --pnpm --skip-git
+      cd my-app
+      pnpm add -D ember-data@5.8.2
+    files:
+      app/models/user.js: |
+        import Model, { attr } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @attr name;
+        }
+      app/services/store.js: |
+        export { default } from 'ember-data/store';
+      ember-cli-build.js: |
+        'use strict';
+
+        const EmberApp = require('ember-cli/lib/broccoli/ember-app');
+        const { setConfig } = require('@warp-drive/core/build-config');
+
+        module.exports = function (defaults) {
+          const app = new EmberApp(defaults, {});
+
+          setConfig(app, __dirname, { compatWith: '5.2' });
+
+          return app.toTree();
+        };
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.adapterFor('user');
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "WarpDrive docs"
     url: https://docs.warp-drive.io

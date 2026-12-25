@@ -31,6 +31,26 @@ fixes:
       -addListener(MyClass.prototype, "saved", function () { … });
       +addListener(MyClass.prototype, "saved", null, "onSaved");
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject from "@ember/object";
+        import { addListener } from "@ember/object/events";
+
+        class Bus extends EmberObject {}
+
+        addListener(Bus.prototype, "ready", null, () => {});
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: events-inherited-function-listeners"
     url: https://deprecations.emberjs.com/id/events-inherited-function-listeners

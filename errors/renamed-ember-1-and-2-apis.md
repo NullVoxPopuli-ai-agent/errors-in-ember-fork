@@ -94,6 +94,27 @@ fixes:
     when: "The code is in an addon"
     steps: |
       The addon was last changed for Ember 2. Replace it, because no later Ember runs it.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2
+      npm install --legacy-peer-deps
+    files:
+      app/initializers/run.js: |
+        import { A } from '@ember/array';
+
+        export default {
+          name: 'run',
+
+          initialize() {
+            return A(['Ada']).contains('Ada');
+          },
+        };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: ember-runtime-enumerable-contains"
     url: https://deprecations.emberjs.com/id/ember-runtime-enumerable-contains

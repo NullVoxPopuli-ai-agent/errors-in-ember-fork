@@ -4,3 +4,10 @@ declare module "virtual:errors" {
   const errors: ErrorSummary[];
   export default errors;
 }
+
+declare module "virtual:blueprints" {
+  import type { Blueprints } from "#app/types.ts";
+
+  const blueprints: Blueprints;
+  export default blueprints;
+}

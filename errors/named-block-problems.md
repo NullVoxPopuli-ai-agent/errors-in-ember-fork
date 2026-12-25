@@ -68,6 +68,22 @@ fixes:
     url: "https://github.com/ember-polyfills/ember-named-blocks-polyfill"
     steps: |
       Named blocks are built in from 3.25 on.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        const Panel = <template><section><h2>{{yield to="title"}}</h2>{{yield}}</section></template>;
+
+        <template>
+          <Panel><:title/></Panel>
+        </template>
+    run: pnpm build
 ---
 
 When a component gets a named block, everything between its tags has to be in one.

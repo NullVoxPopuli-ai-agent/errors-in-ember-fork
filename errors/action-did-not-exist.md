@@ -27,6 +27,28 @@ fixes:
         <template><button type="button" {{on "click" this.save}}>Save</button></template>
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@ember/component";
+
+        class Panel extends Component {
+          didInsertElement() {
+            super.didInsertElement(...arguments);
+            this.send("save");
+          }
+        }
+
+        <template><Panel /></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - template-action-removed
   - actions-name-clash

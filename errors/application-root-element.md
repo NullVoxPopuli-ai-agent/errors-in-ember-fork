@@ -35,6 +35,31 @@ fixes:
       Check `APP.rootElement` in `config/environment.js`. The element has to be in the page before the script runs, and only one app can use it. In tests, it must be `"#ember-testing"`.
 
       If the app starts twice, look for two script tags, or for a hot reload that runs `app.js` again.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      index.html: |
+        <!doctype html>
+        <html lang="en">
+          <body>
+            <div id="app"></div>
+            <script type="module">
+              import Application from "#app/app";
+              import environment from "#config";
+
+              Application.create({ ...environment.APP, rootElement: "#app" });
+              Application.create({ ...environment.APP, rootElement: "#app" });
+            </script>
+          </body>
+        </html>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Each Ember app takes over one element of the page, `body` unless you set another.

@@ -27,6 +27,27 @@ fixes:
       ```
 
       A classic `computed` that depends on the macro does not see changes of a getter, so change it to a getter too.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { empty } from "@ember/object/computed";
+
+        export class Cart {
+          items = [];
+
+          @empty("items") isEmpty;
+        }
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "The equivalent of each macro"
     url: https://deprecations.emberjs.com/id/deprecate-computed-macros

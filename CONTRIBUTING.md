@@ -47,6 +47,7 @@ Quote a `text` or `title` that contains a backtick, a colon or a `#`, because YA
 | `messages`      | yes    | Every exact wording. See below                                                    |
 | `fixes`         | yes    | What to do, most likely fix first. See below                                      |
 | `awaiting`      | no     | Releases that people wait for, and their open pull requests. See below            |
+| `conflicts`     | no     | Versions that cause the error together. See below                                 |
 | `reproductions` | no     | Steps that make the error happen. See below                                       |
 | `related`       | no     | File names of other entries, without `.md`                                        |
 | `links`         | no     | `title` and `url` of further reading                                              |
@@ -115,6 +116,31 @@ Run `pnpm check:upstream` to find linked pull requests that have merged or close
 - **Merged, not released:** remove the item, and say in the body which release will have it.
 - **Closed:** link the pull request that replaced it, or remove the item.
 
+## Conflicts
+
+Add conflicts when the error comes from versions that do not work together. The site reports them to someone who chooses their package.json.
+
+```yaml
+conflicts:
+  - packages:
+      ember-cli: ">=5.0.0"
+      ember-source: "<4.0.0"
+  - packages:
+      ember-source: ">=5.0.0"
+    without: ["@ember/string"]
+    note: Only when an addon imports `@ember/string`.
+```
+
+| Field      | Needed | What it is                                                                           |
+| ---------- | ------ | ------------------------------------------------------------------------------------ |
+| `packages` | yes    | Semver ranges, in quotes. The app has every one of these packages, in these versions |
+| `without`  | no     | Packages that the app does not have                                                  |
+| `note`     | no     | When the conflict matters, in one sentence                                           |
+
+- Any one item of the list is enough to cause the error.
+- An item needs two packages, or one package and a `without`.
+- Use the versions that you saw fail, up to the ones that worked. The site says "incompatible" when a whole range of the app is in the conflict, and "may be incompatible" when a part of it is.
+
 ## Reproductions
 
 Add a reproduction only when you ran it and saw the error text. Someone with an empty folder must be able to follow it, or run it as a script.
@@ -147,3 +173,7 @@ reproductions:
 - Pin the generator and each package that matters in the commands, so that they still work after new releases.
 - To change or delete a generated file, write it whole in `files`, or use a command in `run`, such as `npm pkg set` or `rm`.
 - Many entries can use the same `project`. Repeat it in each one, so that every page is complete.
+
+## Blueprint versions
+
+`blueprints.json` has the dependencies of a new app, for each blueprint version. The "Started from" filter compares them with the `versions` of each message. After a new Ember release, or when an entry names a package for the first time, run `pnpm update:blueprints`.

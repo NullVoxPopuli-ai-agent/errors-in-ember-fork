@@ -40,6 +40,29 @@ fixes:
       ```
 
       If the name in the message is not from your app, two addons use the same name, or an addon is installed twice. Check with `pnpm why`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/app.js: |
+        import Application from "@ember/application";
+
+        export default class App extends Application {
+          modules = {
+            ...import.meta.glob("./router.*", { eager: true }),
+            ...import.meta.glob("./templates/**/*", { eager: true }),
+          };
+        }
+
+        App.initializer({ name: "one", initialize() {} });
+        App.initializer({ name: "one", initialize() {} });
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Ember orders initializers by name. It needs one name for each, and `before` and `after` must point to names that exist.

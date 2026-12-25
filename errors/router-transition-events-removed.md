@@ -43,6 +43,59 @@ fixes:
       ```
 
       `routeWillChange` replaces `willTransition`. The `willTransition` action on a route still works.
+reproductions:
+  - title: 'You attempted to override the "didTransition" method which has been deprecated. Please…'
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/router.js: |
+        import EmberRouter from "@embroider/router";
+        import config from "#config";
+
+        export default class Router extends EmberRouter {
+          location = config.locationType;
+          rootURL = config.rootURL;
+
+          didTransition() {}
+        }
+
+        Router.map(function () {
+
+        });
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+  - title: 'You attempted to override the "didTransition" method which is deprecated. Please inject…'
+    packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/router.js: |
+        import EmberRouter from '@ember/routing/router';
+        import config from 'my-app/config/environment';
+
+        export default class Router extends EmberRouter {
+          location = config.locationType;
+          rootURL = config.rootURL;
+
+          didTransition() {
+            super.didTransition(...arguments);
+          }
+        }
+
+        Router.map(function () {
+
+        });
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/deprecate-router-events

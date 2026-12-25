@@ -75,6 +75,41 @@ fixes:
     when: "The transform is your own"
     steps: |
       Check that `@attr("money")` and `app/transforms/money.js` have the same name, and that the file has a default export.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { attr } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @attr('money') balance;
+        }
+      app/serializers/application.js: |
+        import JSONAPISerializer from '@ember-data/serializer/json-api';
+
+        export default class ApplicationSerializer extends JSONAPISerializer {
+
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.createRecord('user', { balance: 1 }).serialize();
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: ember-data-deprecate-legacy-imports"
     url: https://deprecations.emberjs.com/id/ember-data-deprecate-legacy-imports

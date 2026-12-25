@@ -39,6 +39,27 @@ fixes:
       ```
 
       Run `ember build` before you use `--path`. Do not build into the project folder itself.
+reproductions:
+  - title: 'SSL key couldn''t be found in "${sslKey}", please provide a path to an existing ssl key…'
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: npx ember serve --ssl
+  - title: "You need to include a protocol with the proxy URL. Try --proxy http://${proxy}"
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: "npx ember serve --proxy localhost:3000"
 ---
 
 ember-cli checks these options before it starts.

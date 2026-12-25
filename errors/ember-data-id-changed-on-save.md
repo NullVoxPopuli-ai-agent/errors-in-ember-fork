@@ -22,6 +22,16 @@ messages:
   - text: "Cannot set ${identifierType} record's id to ${id}, because id is already ${identifierId}"
     package: "ember-data"
     versions: ">=4.7.0"
+  - text: "Expected the ID received for the primary '${type}' resource being saved to match the current id '${id}' but received '${newId}'."
+    package: "ember-data"
+    versions: ">=4.12.8"
+  - text: "The 'id' for a RecordIdentifier should not be updated once it has been set. Attempted to set id for '${lid}' to '${id}'."
+    package: "ember-data"
+    versions: ">=4.12.0"
+    note: "A warning."
+  - text: "Expected an id ${identifier} in response ${data}"
+    package: "ember-data"
+    versions: ">=4.12.0"
 fixes:
   - kind: change-code
     steps: |
@@ -32,6 +42,85 @@ fixes:
         primaryKey = "_id";
       }
       ```
+reproductions:
+  - title: "Expected an id ${identifier} in response ${data}"
+    packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { attr } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @attr name;
+        }
+      app/adapters/application.js: |
+        import JSONAPIAdapter from '@ember-data/adapter/json-api';
+
+        export default class ApplicationAdapter extends JSONAPIAdapter {
+          async createRecord() {
+            return { data: { type: 'user' } };
+          }
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.createRecord('user').save();
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
+  - title: "Expected the ID received for the primary '${type}' resource being saved to match the…"
+    packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { attr } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @attr name;
+        }
+      app/adapters/application.js: |
+        import JSONAPIAdapter from '@ember-data/adapter/json-api';
+
+        export default class ApplicationAdapter extends JSONAPIAdapter {
+          async updateRecord() {
+            return { data: { id: '2', type: 'user' } };
+          }
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            const user = this.store.push({ data: { id: '1', type: 'user', attributes: { name: 'Ada' } } });
+
+            user.name = 'Grace';
+
+            return user.save();
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 The store finds records by their id. If an id changes, two objects would stand for one record.

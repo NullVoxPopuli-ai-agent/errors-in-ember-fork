@@ -30,6 +30,25 @@ fixes:
     when: "You only use one or two helpers"
     steps: |
       Replace `camelize`, `dasherize` and the others with a small function of your own.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import Ember from 'ember';
+
+        export function initialize() {
+          return Ember.String.camelize('first-name');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 related:
   - htmlsafe-not-in-ember-string
 links:

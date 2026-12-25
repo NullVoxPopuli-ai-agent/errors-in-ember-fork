@@ -22,6 +22,10 @@ fixes:
     when: The import is in an addon that you can't upgrade
     package: "@ember/test-waiters"
     version: "3.1.0"
+conflicts:
+  - packages:
+      "@ember/test-waiters": ">=4.0.0"
+      "@ember/test-helpers": "<3.0.0"
 reproductions:
   - packages:
       "@ember/test-waiters": "4.1.2"

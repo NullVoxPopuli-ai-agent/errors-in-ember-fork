@@ -20,12 +20,20 @@ fixes:
       -import { inject as service } from "@ember/service";
       +import { service } from "@ember/service";
       ```
+  - kind: upgrade-addon
+    when: The import is in `ember-page-title` 8
+    package: ember-page-title
+    version: "^9.1.0"
   - kind: install-polyfill
     when: The import is in a dependency that you can't upgrade
     package: babel-plugin-undeprecate-inject-from-at-ember-service
     url: https://github.com/NullVoxPopuli/undeprecate-inject-from-at-ember-service
     steps: |
       This Babel plugin rewrites the import for you. Add it to the Babel config that compiles your dependencies. Its README shows the config for `ember-cli-build.js`.
+conflicts:
+  - packages:
+      ember-page-title: ">=8.0.0 <9.0.0"
+      ember-source: ">=7.0.0"
 reproductions:
   - packages:
       ember-source: "7.4.2"

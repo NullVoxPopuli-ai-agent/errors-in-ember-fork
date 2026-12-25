@@ -44,6 +44,25 @@ fixes:
         {{/let}}
       </template>
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+
+        export default class Application extends Component {
+          panel = "my-panel";
+
+          <template>{{component this.panel}}</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `{{component this.name}}` looks a component up by a name that only exists at runtime. The build can't know which files that needs, so strict templates and Embroider do not allow it.

@@ -22,3 +22,5 @@ fixes:
 ---
 
 In a browser, `/api/posts` belongs to the host of the page. On the server there is no page.
+
+ember-data 5.3 reads the host before this check. An app without `hostWhitelist` then shows the message of FastBoot itself, `You must provide a hostWhitelist to retrieve the host`.

@@ -13,6 +13,10 @@ fixes:
       "ember-cli": "~4.12.3"
     steps: |
       ember-cli 4.12 works with ember-source 3.28, so you don't have to upgrade Ember for this. ember-cli 5 does not work with ember-source 3.28.
+conflicts:
+  - packages:
+      ember-cli: "<4.9.0"
+      "@embroider/vite": ">=1.0.0"
 reproductions:
   - packages:
       ember-cli: "4.8.1"

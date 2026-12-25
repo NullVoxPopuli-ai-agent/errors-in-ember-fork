@@ -50,6 +50,36 @@ fixes:
       ```
 
       If the message names an addon, it sets its config after its `included` hook. Upgrade it. Two copies of `@embroider/macros` can cause this as well, so check `pnpm why @embroider/macros`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      "@embroider/macros": "1.21.4"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 @embroider/macros@1.21.4
+    files:
+      babel.config.js: |
+        import { buildMacros } from "@embroider/macros/babel";
+
+        let config;
+        const macros = buildMacros({
+          configure(value) {
+            config = value;
+          },
+        });
+
+        config.setConfig(import.meta.filename, "repro", { cart: true });
+
+        export default {
+          plugins: [
+            ["babel-plugin-ember-template-compilation", { transforms: [...macros.templateMacros] }],
+            ["module:decorator-transforms", { runtime: { import: import.meta.resolve("decorator-transforms/runtime-esm") } }],
+            ...macros.babelMacros,
+          ],
+        };
+    run: pnpm build
 ---
 
 All packages share one config. It is closed when the build starts, because code may already have used it.

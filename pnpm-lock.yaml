@@ -29,6 +29,9 @@ importers:
       ember-source:
         specifier: ~7.4.2
         version: 7.4.2(@glimmer/component@2.2.1)
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
     devDependencies:
       '@babel/core':
         specifier: ^8.1.9
@@ -117,9 +120,6 @@ importers:
       qunit-theme-ember:
         specifier: ^1.0.0
         version: 1.0.0
-      semver:
-        specifier: ^7.8.6
-        version: 7.8.6
       testem:
         specifier: 3.17.0
         version: 3.17.0(handlebars@4.7.10)(underscore@1.13.9)

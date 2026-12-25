@@ -36,6 +36,19 @@ fixes:
     when: "You can move to Vite"
     steps: |
       Vite loads v2 addons by itself, without `ember-auto-import`.
+conflicts:
+  - packages:
+      ember-qunit: ">=6.0.0"
+      ember-auto-import: "<2.0.0"
+    without: ["@embroider/vite"]
+  - packages:
+      ember-source: ">=4.0.0 <6.4.0"
+      ember-auto-import: "<2.0.0"
+    without: ["@embroider/vite"]
+  - packages:
+      "@ember/test-waiters": ">=4.0.0"
+      ember-auto-import: "<2.0.0"
+    without: ["@embroider/vite"]
 reproductions:
   - title: "ember-qunit 6"
     packages:

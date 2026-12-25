@@ -19,6 +19,10 @@ fixes:
     when: You have to keep the older Embroider
     packages:
       "@ember/test-helpers": "~5.4.1"
+conflicts:
+  - packages:
+      "@ember/test-helpers": ">=5.5.0"
+      "@embroider/compat": ">=4.0.0 <4.1.6"
 reproductions:
   - packages:
       "@ember/test-helpers": "5.8.1"

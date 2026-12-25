@@ -14,6 +14,18 @@ fixes:
       -<button @type="button">Save</button>
       +<button type="button">Save</button>
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template><div @name="Ada"></div></template>
+    run: pnpm build
 ---
 
 Only components take arguments. An HTML element has attributes.

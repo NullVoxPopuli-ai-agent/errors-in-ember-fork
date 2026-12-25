@@ -27,6 +27,28 @@ fixes:
 
       <template><div {{chart @data}}></div></template>
       ```
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      "@glimmer/component": "1.1.2"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.@glimmer/component=1.1.2
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Panel />
+      app/components/panel.js: |
+        import Component from '@glimmer/component';
+
+        export default class Panel extends Component {
+          didInsertElement() {}
+        }
+      app/components/panel.hbs: |
+        Panel
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 Components from `@glimmer/component` have no `didInsertElement`, `didUpdate` or `element`. They only have a constructor, `args` and `willDestroy`.

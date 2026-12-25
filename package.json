@@ -25,6 +25,7 @@
     "preview": "vite preview",
     "start": "vite preview",
     "check:upstream": "node lib/check-upstream.ts",
+    "update:blueprints": "node lib/blueprints.mjs errors blueprints.json",
     "lint:eslint": "eslint . --cache",
     "lint:eslint:fix": "eslint . --fix",
     "lint:errors": "node lib/check.ts",
@@ -45,7 +46,8 @@
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0",
     "ember-page-title": "^9.1.0",
-    "ember-source": "~7.4.2"
+    "ember-source": "~7.4.2",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
@@ -77,7 +79,6 @@
     "qunit": "^3.0.0",
     "qunit-dom": "3.5.0",
     "qunit-theme-ember": "^1.0.0",
-    "semver": "^7.8.6",
     "testem": "3.17.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.6",

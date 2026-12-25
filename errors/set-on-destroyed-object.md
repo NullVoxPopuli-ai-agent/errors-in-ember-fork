@@ -88,6 +88,30 @@ fixes:
       `isDestroying` stays `true` after the object is destroyed, so one check is enough. An `ember-concurrency` task stops by itself, and needs no check.
 
       For a timer or a listener, use `registerDestructor(this, () => clearInterval(id))`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject, { set } from "@ember/object";
+        import { run as runLoop } from "@ember/runloop";
+        import { on } from "@ember/modifier";
+
+        const run = () => {
+          const person = EmberObject.create({ name: "Ada" });
+
+          runLoop(() => person.destroy());
+          set(person, "name", "Grace");
+        };
+
+        <template><button type="button" {{on "click" run}}>Run</button></template>
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 related:
   - application-already-destroyed
   - ember-data-store-destroyed

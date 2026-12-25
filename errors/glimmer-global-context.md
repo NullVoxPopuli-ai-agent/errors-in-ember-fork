@@ -12,6 +12,23 @@ fixes:
   - kind: change-config
     steps: |
       Find the second copy with `pnpm why @glimmer/runtime` and `pnpm why ember-source`. Only ember-source may bring it in. Remove other `@glimmer/*` runtime packages from the app and its addons, then delete `node_modules` and install again.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import setGlobalContext from "@glimmer/global-context";
+
+        setGlobalContext({});
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - glimmer-validator-twice
 ---

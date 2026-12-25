@@ -31,6 +31,31 @@ fixes:
       ```
 
       The name has the form `type:name`, such as `service:session`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/routes/application.js: |
+        import Route from "@ember/routing/route";
+        import Service from "@ember/service";
+        import { getOwner } from "@ember/owner";
+
+        export default class ApplicationRoute extends Route {
+          beforeModel() {
+            const owner = getOwner(this);
+
+            owner.register("service:cart", class extends Service {});
+            owner.lookup("service:cart");
+            owner.register("service:cart", class extends Service {});
+          }
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Once Ember has created a service, everything that uses it holds that object. A later registration could not reach them, so Ember refuses it.

@@ -20,6 +20,18 @@ fixes:
       ```
 
       If it is in `package.json` already, delete `node_modules` and install again. In a monorepo, the package that runs the build has to list it.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: |
+      npm uninstall --legacy-peer-deps ember-source
+      npx ember build --environment=development
 ---
 
 Templates are compiled with the compiler from `ember-source`, so it must be the version of the app.

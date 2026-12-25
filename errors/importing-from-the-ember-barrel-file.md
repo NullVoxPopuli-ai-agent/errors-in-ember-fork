@@ -48,6 +48,15 @@ fixes:
     when: "The import is in an addon"
     steps: |
       Upgrade the addon, or replace it. Search `node_modules` for `from 'ember'` to find which one it is.
+conflicts:
+  - packages:
+      "@glimmer/component": "<2.0.0"
+      ember-source: ">=7.0.0"
+      "@embroider/vite": ">=1.0.0"
+  - packages:
+      "@ember/test-waiters": "<4.0.0"
+      ember-source: ">=7.0.0"
+      "@embroider/vite": ">=1.0.0"
 reproductions:
   - packages:
       ember-source: "7.5.0"

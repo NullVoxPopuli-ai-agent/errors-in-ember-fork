@@ -51,6 +51,35 @@ fixes:
       ```
 
       Do not define `id`. Each model has it.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { attr } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @attr currentState;
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.createRecord('user');
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 Names such as `currentState`, `isSaving`, `errors` and `data` belong to `Model` itself.

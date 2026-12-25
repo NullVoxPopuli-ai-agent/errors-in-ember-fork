@@ -28,6 +28,22 @@ fixes:
       ```
 
       The property of the service is `isFastBoot`, with a capital B.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli-fastboot: "4.1.5"
+      fastboot: "4.1.5"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli-fastboot=4.1.5
+      npm install --legacy-peer-deps
+    files:
+      app/initializers/browser/cart.js: |
+        export function initialize() {}
+
+        export default { initialize };
+    run: npx ember build --environment=development
 ---
 
 Before version 1.0, FastBoot used folders inside `app/initializers` to choose which code runs where.

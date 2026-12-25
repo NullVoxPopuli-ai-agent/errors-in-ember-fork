@@ -32,7 +32,6 @@ export interface Fix {
   steps?: string | undefined;
 }
 
-/** How someone made the error happen, from an empty folder. */
 /** A release that does not exist yet, and the pull requests that work on it. */
 export interface Awaited {
   release: string;
@@ -43,6 +42,7 @@ export interface Awaited {
   pulls: Link[];
 }
 
+/** How someone made the error happen, from an empty folder. */
 export interface Reproduction {
   title?: string | undefined;
   /** The exact versions that it was done with. */
@@ -57,6 +57,15 @@ export interface Reproduction {
   result?: string | undefined;
 }
 
+/** Versions that cause the error when an app has them together. */
+export interface Conflict {
+  /** Semver ranges. The app has every one of these packages. */
+  packages: Record<string, string>;
+  /** The app has none of these packages. */
+  without: string[];
+  note?: string | undefined;
+}
+
 export interface Link {
   title: string;
   url: string;
@@ -68,6 +77,7 @@ export interface ErrorEntry {
   stage: Stage;
   messages: Message[];
   fixes: Fix[];
+  conflicts: Conflict[];
   awaiting: Awaited[];
   reproductions: Reproduction[];
   related: string[];
@@ -81,6 +91,25 @@ export interface ErrorSummary {
   slug: string;
   title: string;
   stage: Stage;
-  messages: Pick<Message, "text" | "package">[];
+  messages: Pick<Message, "text" | "package" | "versions">[];
   fixes: FixKind[];
+  conflicts: Conflict[];
+}
+
+/** What a new app depends on. */
+export interface Blueprint {
+  /** The npm package that the blueprint comes from. */
+  blueprint: string;
+  version: string;
+  /** Ranges in the package.json of the new app. */
+  direct: Record<string, string>;
+  /** Versions of the dependencies of those dependencies, as a lockfile had them. */
+  indirect: Record<string, string[]>;
+}
+
+export interface Blueprints {
+  /** Every package whose versions were looked up in each blueprint. */
+  lookedUp: string[];
+  /** Oldest first. */
+  blueprints: Blueprint[];
 }

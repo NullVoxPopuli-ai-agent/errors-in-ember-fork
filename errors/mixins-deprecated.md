@@ -58,6 +58,26 @@ fixes:
     when: "The mixin comes from Ember"
     steps: |
       Drop it. Its methods have native replacements. The guide for each one is linked below.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject from "@ember/object";
+        import Mixin from "@ember/object/mixin";
+
+        const Named = Mixin.create({ name: "Ada" });
+
+        EmberObject.extend(Named).create();
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/deprecate-mixins

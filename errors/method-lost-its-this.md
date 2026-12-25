@@ -43,6 +43,30 @@ fixes:
       ```hbs
       checked={{this.isSelected file}}
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { on } from "@ember/modifier";
+
+        export default class Application extends Component {
+          count = 0;
+
+          add() {
+            this.count++;
+          }
+
+          <template><button type="button" {{on "click" this.add}}>Add</button></template>
+        }
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
 JavaScript sets `this` from the way that a function is called. A template takes the function off the object and calls it later, so `this` is gone unless the method is bound.

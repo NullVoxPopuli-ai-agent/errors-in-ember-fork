@@ -57,6 +57,13 @@ fixes:
       ```
 
       "Not tested" is only a warning, and a newer Node mostly works. "No longer supported" means that Node is too old.
+reproductions:
+  - packages:
+      ember-cli: "3.28.6"
+    project: |
+      mkdir work
+      cd work
+    run: npx -y ember-cli@3.28.6 new my-app --skip-git --skip-npm
 links:
   - title: "Node support in ember-cli"
     url: https://github.com/ember-cli/ember-cli/blob/master/docs/node-support.md

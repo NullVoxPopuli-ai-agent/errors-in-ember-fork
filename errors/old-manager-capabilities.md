@@ -65,6 +65,50 @@ fixes:
     when: "You wrote the manager"
     steps: |
       Pass a version that your Ember knows: `capabilities("3.13")` for components, `"3.22"` for modifiers and `"3.23"` for helpers.
+reproductions:
+  - title: "Invalid component manager compatibility specified"
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { capabilities, setComponentManager } from "@ember/component";
+
+        const Panel = setComponentManager(
+          () => ({
+            capabilities: capabilities("3.4"),
+            createComponent: () => ({}),
+            getContext: (panel) => panel,
+          }),
+          {}
+        );
+
+        <template><Panel /></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+  - title: "Versions of component manager capabilities prior to 3.13 have been deprecated. You must…"
+    packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { capabilities } from '@ember/component';
+
+        export function initialize() {
+          capabilities('3.4');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: manager-capabilities-components-3-4"
     url: https://deprecations.emberjs.com/id/manager-capabilities-components-3-4

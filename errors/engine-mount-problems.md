@@ -45,6 +45,19 @@ fixes:
         "admin-engine": { dependencies: { services: ["store"] } },
       };
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>{{mount "blog"}}</template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 The router looks an engine up as `engine:<name>`. The name in the router, the package and the engine's `index.js` have to agree.

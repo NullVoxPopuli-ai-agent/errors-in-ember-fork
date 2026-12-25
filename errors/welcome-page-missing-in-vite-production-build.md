@@ -14,6 +14,11 @@ fixes:
     when: You want to keep the page
     package: ember-welcome-page
     version: "^7.0.0"
+conflicts:
+  - packages:
+      ember-welcome-page: "<=4.1.0"
+      "@embroider/vite": ">=1.0.0"
+    note: "Only if the app renders `<WelcomePage />`."
 reproductions:
   - packages:
       ember-welcome-page: "4.1.0"

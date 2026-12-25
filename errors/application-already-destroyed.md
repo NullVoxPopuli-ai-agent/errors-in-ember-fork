@@ -119,6 +119,29 @@ fixes:
     when: "You call `Application.create()` or `destroy()` yourself"
     steps: |
       Create a new application for each test, and do not share the result between tests. `setupApplicationTest` handles this for you.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/routes/application.js: |
+        import Route from "@ember/routing/route";
+        import { getOwner } from "@ember/owner";
+
+        export default class ApplicationRoute extends Route {
+          afterModel() {
+            const { application } = getOwner(this);
+
+            application.destroy();
+            application.buildInstance();
+          }
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - set-on-destroyed-object
   - ember-data-store-destroyed

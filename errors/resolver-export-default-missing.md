@@ -27,3 +27,5 @@ related:
 ---
 
 Ember finds files by name, and takes the default export of each.
+
+A file that has only named exports gives another message in current versions: `Failed to create an instance of 'service:cart'. Most likely an improperly defined class or an invalid module export.`

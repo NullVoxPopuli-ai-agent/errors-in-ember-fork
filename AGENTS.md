@@ -30,6 +30,7 @@ After a change, run these scripts in this order:
 - `pnpm lint:prettier`: `prettier --check .`
 - `pnpm build:test`: `EMBER_ENV=test NODE_ENV=development vite build --mode development`
 - `pnpm test:ci`: `testem ci --port 0`
+- `pnpm update:blueprints`: `node lib/blueprints.mjs errors blueprints.json`
 - `pnpm lint:errors`: `node lib/check.ts`
 - `pnpm test:format`: `node --test lib/*.test.ts`
 - `pnpm test`: `pnpm test:format && pnpm build:test && pnpm test:ci`

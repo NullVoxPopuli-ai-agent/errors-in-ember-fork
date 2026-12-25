@@ -31,6 +31,25 @@ fixes:
       -{{user-card @user user=@admin}}
       +<UserCard @user={{@user}} />
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@ember/component";
+
+        class Greeting extends Component {
+          static positionalParams = ["name"];
+        }
+
+        <template>{{Greeting "Ada" name="Grace"}}</template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `positionalParams` of a classic component gives names to values without one. Here a value with a name uses the same one.

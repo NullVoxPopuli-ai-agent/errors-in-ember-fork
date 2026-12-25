@@ -8,6 +8,7 @@ import { parse } from "yaml";
 
 import type {
   Awaited,
+  Conflict,
   ErrorEntry,
   Fix,
   FixKind,
@@ -56,6 +57,7 @@ const entryKeys = [
   "stage",
   "messages",
   "fixes",
+  "conflicts",
   "awaiting",
   "reproductions",
   "related",
@@ -296,6 +298,32 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     };
   });
 
+  const conflicts = list(data, "conflicts").map((item, index): Conflict | undefined => {
+    const where = `conflicts[${index}].`;
+
+    if (!isFields(item)) return void problems.push(`conflicts[${index}] has no fields`);
+    unknownKeys(item, ["packages", "without", "note"], where);
+
+    const { packages } = item;
+    const without = list(item, "without", where).filter(isText);
+
+    if (!isFields(packages) || !Object.values(packages).every(isText)) {
+      return void problems.push(
+        `${where}packages is not a map of package names to quoted versions`,
+      );
+    }
+
+    const ranges = packages as Record<string, string>;
+
+    for (const [name, value] of Object.entries(ranges)) range(value, `${where}packages.${name}`);
+
+    if (Object.keys(ranges).length < (without.length > 0 ? 1 : 2)) {
+      problems.push(`${where}packages needs two packages, or one and a "without"`);
+    }
+
+    return { packages: ranges, without, note: text(item, "note", where) };
+  });
+
   const reproductions = list(data, "reproductions").map((item, index): Reproduction | undefined => {
     const where = `reproductions[${index}].`;
 
@@ -373,6 +401,7 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     messages: messages.filter((message) => message !== undefined),
     fixes: fixes.filter((fix) => fix !== undefined),
     awaiting: awaiting.filter((item) => item !== undefined),
+    conflicts: conflicts.filter((item) => item !== undefined),
     reproductions: reproductions.filter((item) => item !== undefined),
     related,
     links: links.filter((link) => link !== undefined),

@@ -26,6 +26,13 @@ fixes:
     when: "The code itself says `Ember.`"
     steps: |
       The build tools can't fix this. Import what you need, such as `import Component from "@ember/component"`.
+conflicts:
+  - packages:
+      ember-source: ">=4.0.0"
+      ember-cli-babel: "<7.25.0"
+  - packages:
+      ember-source: ">=4.0.0"
+      ember-cli-htmlbars: "<5.7.0"
 reproductions:
   - title: An addon with an old `ember-cli-babel`
     packages:

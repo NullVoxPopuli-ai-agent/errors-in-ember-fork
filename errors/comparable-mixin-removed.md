@@ -22,6 +22,28 @@ fixes:
         }
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Comparable from "@ember/-internals/runtime/lib/mixins/comparable";
+        import EmberObject from "@ember/object";
+
+        const Version = EmberObject.extend(Comparable, {
+          compare: (a, b) => a.major - b.major,
+        });
+
+        Version.create({ major: 1 });
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/deprecate-comparable-mixin

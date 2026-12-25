@@ -80,6 +80,19 @@ fixes:
       ```
 
       Extend `@tsconfig/ember` (classic) or `@ember/app-tsconfig` (Vite) in `tsconfig.json`, and check types with `ember-tsc --noEmit`. Two files with the same name, such as `user.js` and `user.ts`, still have to become one.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+      ember-cli-typescript: "5.3.0"
+      typescript: "4.9.5"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    run: |
+      npm install --legacy-peer-deps ember-cli-typescript@5.3.0 typescript@4.9.5
+      npx ember build
 links:
   - title: "TypeScript in the Ember guides"
     url: https://guides.emberjs.com/release/typescript/

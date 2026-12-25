@@ -27,6 +27,11 @@ fixes:
       "ember-source": "~6.12.0"
     steps: |
       ember-source 6.12 works with ember-cli 5.12.
+conflicts:
+  - packages:
+      ember-cli: "<7.0.0"
+      ember-source: ">=7.0.0"
+    without: ["@embroider/vite"]
 reproductions:
   - packages:
       ember-source: "7.5.0"

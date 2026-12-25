@@ -33,6 +33,42 @@ fixes:
       ```
 
       If the duplicates come from the server, fix the query there.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { hasMany } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @hasMany('pet', { async: false, inverse: null }) pets;
+        }
+      app/models/pet.js: |
+        import Model from '@ember-data/model';
+
+        export default class PetModel extends Model {
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            const pet = this.store.createRecord('pet');
+
+            return this.store.createRecord('user', { pets: [pet, pet] });
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 A relationship is a set of records. Older versions dropped the second copy without telling you.

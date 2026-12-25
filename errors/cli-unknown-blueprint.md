@@ -32,6 +32,24 @@ fixes:
       `ember generate --help` lists what you have. `component`, `route`, `service` and the like come from `ember-source`, and `model`, `adapter` and `serializer` come from `ember-data`. If they are missing, that package is not installed.
 
       For `ember new -b <name>`, use the full name of the package, such as `@ember/app-blueprint`. The package needs `ember-blueprint` in `keywords`.
+reproductions:
+  - title: "Unknown blueprint: ${name}"
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: npx ember generate componnet cart
+  - title: "The package '${packageName}' is not a valid Ember CLI blueprint."
+    packages:
+      ember-cli: "7.5.0"
+    project: |
+      mkdir work
+      cd work
+    run: npx -y ember-cli@7.5.0 new my-app --blueprint is-odd --skip-git
 ---
 
 Blueprints come from ember-cli, from the addons of the app, and from its `blueprints` folder.

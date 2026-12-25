@@ -29,6 +29,41 @@ fixes:
       ```
 
       If a parent and a child route both have `page`, name them `parent_page` and `child_page`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/app.js: |
+        import Application from "@ember/application";
+
+        export default class App extends Application {
+          modules = {
+            ...import.meta.glob("./router.*", { eager: true }),
+            ...import.meta.glob("./controllers/**/*", { eager: true }),
+            ...import.meta.glob("./templates/**/*", { eager: true }),
+          };
+        }
+      app/controllers/application.js: |
+        import Controller from "@ember/controller";
+
+        export default class ApplicationController extends Controller {
+          queryParams = ["page"];
+          page = 1;
+        }
+      app/controllers/index.js: |
+        import Controller from "@ember/controller";
+
+        export default class IndexController extends Controller {
+          queryParams = ["page"];
+          page = 1;
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Query params of all active routes share one URL, so each key can be there once.

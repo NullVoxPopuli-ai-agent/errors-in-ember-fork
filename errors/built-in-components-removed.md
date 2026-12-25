@@ -82,6 +82,25 @@ fixes:
     url: "https://github.com/emberjs/ember-legacy-built-in-components"
     steps: |
       The addon has the classic `Checkbox`, `TextField`, `TextArea` and `LinkComponent`. Import them from `@ember/legacy-built-in-components`. It reaches into private modules of Ember, so treat it as a step and not as the end.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import TextField from '@ember/component/text-field';
+
+        export function initialize() {
+          return TextField.create();
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: ember-built-in-components-import"
     url: https://deprecations.emberjs.com/id/ember-built-in-components-import

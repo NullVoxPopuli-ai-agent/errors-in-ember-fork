@@ -9,7 +9,14 @@ messages:
     package: "ember-auto-import"
     versions: ">=2.0.0"
     note: "The webpack output above this line names `@ember/owner`."
+  - text: "Could not find module `@ember/owner` imported from `@glimmer/component`"
+    package: "loader.js"
+    note: "With `@glimmer/component` 2, when the app renders its first component. Reproduced with ember-source 4.6.0 to 4.9.3."
 fixes:
+  - kind: pin-dependency
+    when: "The message names `@glimmer/component`"
+    package: "@glimmer/component"
+    version: "^1.1.2"
   - kind: install-polyfill
     when: "You can't upgrade ember-source yet"
     package: "babel-plugin-ember-polyfill-get-and-set-owner-from-ember-owner"
@@ -33,6 +40,70 @@ fixes:
       -import { getOwner } from "@ember/owner";
       +import { getOwner } from "@ember/application";
       ```
+conflicts:
+  - packages:
+      "@glimmer/component": ">=2.0.0"
+      ember-source: "<4.10.0"
+reproductions:
+  - title: "`@glimmer/component` 2"
+    packages:
+      "@glimmer/component": "2.2.1"
+      ember-source: "4.7.1"
+      ember-cli: "6.4.0"
+      node: "24.12.0"
+    project: |
+      npx --yes ember-cli@6.4.0 new my-app --skip-git --skip-npm --lang en
+      cd my-app
+      npm pkg delete devDependencies.ember-data devDependencies.ember-fetch devDependencies.ember-welcome-page
+      npm pkg set devDependencies.ember-source=4.7.1 devDependencies.@glimmer/component=2.2.1
+      echo '{{outlet}}' > app/templates/application.hbs
+      npm install --legacy-peer-deps
+    files:
+      app/components/counter-box.js: |
+        import Component from '@glimmer/component';
+
+        export default class CounterBox extends Component {
+          count = 1;
+        }
+      app/components/counter-box.hbs: |
+        <p>{{this.count}}</p>
+      tests/integration/counter-box-test.js: |
+        import { render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { module, test } from 'qunit';
+        import { setupRenderingTest } from 'my-app/tests/helpers';
+
+        module('Integration | counter-box', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(hbs`<CounterBox />`);
+
+            assert.dom().exists();
+          });
+        });
+    run: |
+      npx ember test
+  - title: "An import in the app"
+    packages:
+      ember-source: "3.28.12"
+      loader.js: "4.7.0"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12 devDependencies.loader.js=4.7.0
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { getOwner } from '@ember/owner';
+
+        export function initialize() {
+          return getOwner({});
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 `getOwner` and `setOwner` used to be exported only from `@ember/application`. ember-source 4.10 added `@ember/owner`, and newer releases of addons import from there. An older ember-source has no module with that name.
