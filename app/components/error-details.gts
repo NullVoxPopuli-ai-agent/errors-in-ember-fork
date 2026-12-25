@@ -51,6 +51,9 @@ const Contents = <template>
           {{/each}}
         </ul>
       </li>
+      {{#if @entry.awaiting.length}}
+        <li><a href="#waiting-for-a-release">Waiting for a release</a></li>
+      {{/if}}
       {{#if @entry.reproductions.length}}
         <li><a href="#reproduction-steps">Reproduction steps</a></li>
       {{/if}}
@@ -160,6 +163,32 @@ export const ErrorDetails = <template>
         </ol>
       </section>
 
+      {{#if @entry.awaiting.length}}
+        <section>
+          <h2 id="waiting-for-a-release">Waiting for a release</h2>
+          <ul class="awaiting">
+            {{#each @entry.awaiting as |item|}}
+              <li>
+                <h3><InlineCode @text={{item.release}} /></h3>
+                {{#if item.note}}
+                  <div class="prose">{{trustHTML item.note}}</div>
+                {{/if}}
+                <ul>
+                  {{#each item.pulls as |pull|}}
+                    <li><a href={{pull.url}}><InlineCode @text={{pull.title}} /></a></li>
+                  {{/each}}
+                </ul>
+                <p class="note">
+                  Not merged on
+                  <time datetime={{item.checked}}>{{item.checked}}</time>. Follow the links for the
+                  state today.
+                </p>
+              </li>
+            {{/each}}
+          </ul>
+        </section>
+      {{/if}}
+
       {{#if @entry.reproductions.length}}
         <section>
           <h2 id="reproduction-steps">Reproduction steps</h2>
@@ -253,7 +282,8 @@ export const ErrorDetails = <template>
     }
 
     .messages,
-    .fixes {
+    .fixes,
+    .awaiting {
       margin: 0;
       padding: 0;
       list-style: none;
@@ -294,6 +324,11 @@ export const ErrorDetails = <template>
       border-top: 1px solid var(--line);
     }
 
+    .awaiting > li + li {
+      margin-top: 1.5rem;
+    }
+
+    .awaiting h3,
     .fixes h3 {
       margin: 0;
     }

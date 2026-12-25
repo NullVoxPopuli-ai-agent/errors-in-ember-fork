@@ -1,0 +1,20 @@
+name: Awaited releases
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: "Linked pull requests are still open"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: wyvox/action-setup-pnpm@v3
+      - run: pnpm check:upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

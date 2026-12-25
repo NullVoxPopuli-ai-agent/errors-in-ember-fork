@@ -46,6 +46,7 @@ Quote a `text` or `title` that contains a backtick, a colon or a `#`, because YA
 | `stage`         | yes    | When it appears: `install`, `build`, `types`, `lint`, `boot`, `runtime` or `test` |
 | `messages`      | yes    | Every exact wording. See below                                                    |
 | `fixes`         | yes    | What to do, most likely fix first. See below                                      |
+| `awaiting`      | no     | Releases that people wait for, and their open pull requests. See below            |
 | `reproductions` | no     | Steps that make the error happen. See below                                       |
 | `related`       | no     | File names of other entries, without `.md`                                        |
 | `links`         | no     | `title` and `url` of further reading                                              |
@@ -86,6 +87,33 @@ Each fix has a `kind`. Use `when` to say who the fix is for, if there is more th
 - `packages` maps package names to semver ranges, such as `"@ember/test-helpers": "^5.0.0"`.
 - `parent` limits a pin to the copy that this package depends on.
 - `replacement` is the npm package to install instead of the addon.
+
+## Awaiting
+
+Use this when a fix is not released yet, or when the error goes away with a release that is still in the works. Link the open pull requests, so that readers can follow them.
+
+```yaml
+awaiting:
+  - release: "`@rollup/plugin-babel` with support for Babel 8"
+    checked: "2026-12-25"
+    note: Version 7.2.1 accepts only `@babel/core` 7.
+    pulls:
+      - title: "feat(babel): allow Babel 8 alongside Babel 7"
+        url: https://github.com/rollup/plugins/pull/2060
+```
+
+| Field     | Needed | What it is                                                                  |
+| --------- | ------ | --------------------------------------------------------------------------- |
+| `release` | yes    | The package, and what its release will bring                                |
+| `checked` | yes    | The day you last looked at the pull requests, as `"YYYY-MM-DD"`             |
+| `note`    | no     | Markdown: what holds the release up, or what to do until then               |
+| `pulls`   | yes    | `title` and `url` of the open GitHub pull requests that lead to the release |
+
+Run `pnpm check:upstream` to find linked pull requests that have merged or closed since. A workflow runs it every week. When it fails:
+
+- **Merged and released:** remove the item, and put the new version in `fixes`.
+- **Merged, not released:** remove the item, and say in the body which release will have it.
+- **Closed:** link the pull request that replaced it, or remove the item.
 
 ## Reproductions
 

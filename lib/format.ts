@@ -6,7 +6,16 @@ import { Marked } from "marked";
 import semver from "semver";
 import { parse } from "yaml";
 
-import type { ErrorEntry, Fix, FixKind, Link, Message, Reproduction, Stage } from "../app/types.ts";
+import type {
+  Awaited,
+  ErrorEntry,
+  Fix,
+  FixKind,
+  Link,
+  Message,
+  Reproduction,
+  Stage,
+} from "../app/types.ts";
 
 function escapeHtml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -42,7 +51,16 @@ const required: Record<FixKind, (keyof Fix)[]> = {
   "change-code": ["steps"],
 };
 
-const entryKeys = ["title", "stage", "messages", "fixes", "reproductions", "related", "links"];
+const entryKeys = [
+  "title",
+  "stage",
+  "messages",
+  "fixes",
+  "awaiting",
+  "reproductions",
+  "related",
+  "links",
+];
 const messageKeys = ["text", "package", "versions", "source", "note"];
 const fixKeys = [
   "kind",
@@ -77,6 +95,15 @@ function isText(value: unknown): value is string {
 
 function isUrl(value: unknown): value is string {
   return isText(value) && /^https?:\/\//.test(value) && URL.canParse(value);
+}
+
+/** The URL of a pull request: its owner, repository and number. */
+export const pullPattern = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)$/;
+
+function isDay(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(`${value}T`);
 }
 
 function markdown(text: string): string {
@@ -226,6 +253,49 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
 
   if (fixes.length === 0) problems.push("fixes is empty");
 
+  const awaiting = list(data, "awaiting").map((item, index): Awaited | undefined => {
+    const where = `awaiting[${index}].`;
+
+    if (!isFields(item)) return void problems.push(`awaiting[${index}] has no fields`);
+    unknownKeys(item, ["release", "checked", "note", "pulls"], where);
+
+    const release = text(item, "release", where);
+    const checked = text(item, "checked", where);
+    const note = text(item, "note", where);
+
+    if (item["release"] === undefined) problems.push(`${where}release is missing`);
+    if (!checked || !isDay(checked)) problems.push(`${where}checked is not a "YYYY-MM-DD" date`);
+
+    const pulls = list(item, "pulls", where).map((pull, pullIndex): Link | undefined => {
+      const pullWhere = `${where}pulls[${pullIndex}]`;
+
+      if (!isFields(pull)) return void problems.push(`${pullWhere} has no fields`);
+      unknownKeys(pull, ["title", "url"], `${pullWhere}.`);
+
+      const pullTitle = text(pull, "title", `${pullWhere}.`);
+      const href = text(pull, "url", `${pullWhere}.`);
+
+      if (!pullTitle || !href) {
+        return void problems.push(`${pullWhere}.title and url are both needed`);
+      }
+
+      if (!pullPattern.test(href)) {
+        problems.push(`${pullWhere}.url is not the URL of a GitHub pull request`);
+      }
+
+      return { title: pullTitle, url: href };
+    });
+
+    if (pulls.length === 0) problems.push(`${where}pulls is empty`);
+
+    return {
+      release: release ?? "",
+      checked: checked ?? "",
+      note: note && markdown(note),
+      pulls: pulls.filter((pull) => pull !== undefined),
+    };
+  });
+
   const reproductions = list(data, "reproductions").map((item, index): Reproduction | undefined => {
     const where = `reproductions[${index}].`;
 
@@ -302,6 +372,7 @@ export function parseEntry(slug: string, source: string): ErrorEntry {
     stage,
     messages: messages.filter((message) => message !== undefined),
     fixes: fixes.filter((fix) => fix !== undefined),
+    awaiting: awaiting.filter((item) => item !== undefined),
     reproductions: reproductions.filter((item) => item !== undefined),
     related,
     links: links.filter((link) => link !== undefined),
