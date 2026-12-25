@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { EntryError, parseEntry } from "./format.ts";
+
+const valid = `---
+title: Something broke
+stage: build
+messages:
+  - text: "Can't find \${thing}"
+    package: ember-cli
+    versions: ">=5.0.0 <6.0.0"
+fixes:
+  - kind: pin-dependency
+    package: dep
+    version: "1.2.3"
+    steps: |
+      Then \`pnpm install\`.
+---
+
+Because of **reasons**.
+`;
+
+function problems(source: string, slug = "an-error") {
+  try {
+    parseEntry(slug, source);
+  } catch (error) {
+    if (error instanceof EntryError) return error.problems;
+    throw error;
+  }
+
+  return [];
+}
+
+void test("reads an entry, and renders its Markdown", () => {
+  const entry = parseEntry("an-error", valid);
+
+  assert.equal(entry.title, "Something broke");
+  assert.equal(entry.messages[0]?.text, "Can't find ${thing}");
+  assert.equal(entry.fixes[0]?.steps, "<p>Then <code>pnpm install</code>.</p>\n");
+  assert.equal(entry.body, "<p>Because of <strong>reasons</strong>.</p>\n");
+});
+
+void test("marks the lines of a diff, and escapes them", () => {
+  const { body } = parseEntry("an-error", `${valid}\n\`\`\`diff\n-<A />\n+<B />\n\`\`\`\n`);
+
+  assert.match(body, /<span class="removed">-&lt;A \/&gt;<\/span>/);
+  assert.match(body, /<span class="added">\+&lt;B \/&gt;<\/span>/);
+});
+
+void test("reports every problem at once", () => {
+  const source = valid
+    .replace("stage: build", "stage: never")
+    .replace(">=5.0.0 <6.0.0", "five")
+    .replace('version: "1.2.3"', "version: 1.2");
+
+  assert.deepEqual(problems(source), [
+    "stage is not one of: install, build, types, lint, boot, runtime, test",
+    'messages[0].versions "five" is not a semver range',
+    "fixes[0].version is not text (put quotes around it if it is a number)",
+  ]);
+});
+
+void test("reports fields that a fix needs, and fields that do not exist", () => {
+  const source = valid.replace("package: dep\n", "pakage: dep\n");
+
+  assert.deepEqual(problems(source), [
+    'fixes[0].unknown field "pakage"',
+    "fixes[0].package is missing (pin-dependency needs it)",
+  ]);
+});
+
+void test("needs a body and a kebab-case name", () => {
+  assert.deepEqual(problems(valid.replace("Because of **reasons**.", ""), "An_Error"), [
+    "file name is not kebab-case",
+    "has no body: say why the error happens",
+  ]);
+});

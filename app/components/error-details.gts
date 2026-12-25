@@ -1,0 +1,199 @@
+import { LinkTo } from "@ember/routing";
+import { trustHTML } from "@ember/template";
+import errors from "virtual:errors";
+
+import { CopyButton } from "#components/copy-button.gts";
+import { ErrorText } from "#components/error-text.gts";
+import { InlineCode } from "#components/inline-code.gts";
+import { commandsFor } from "#utils/commands.ts";
+import { fixLabel, stageLabel } from "#utils/labels.ts";
+
+import type { ErrorEntry } from "#app/types.ts";
+import type { TOC } from "@ember/component/template-only";
+
+function titleOf(slug: string) {
+  return errors.find((error) => error.slug === slug)?.title ?? slug;
+}
+
+function editUrl(slug: string) {
+  return `https://github.com/NullVoxPopuli/errors-in-ember/edit/main/errors/${slug}.md`;
+}
+
+export const ErrorDetails = <template>
+  <article>
+    <header>
+      <h1><InlineCode @text={{@entry.title}} /></h1>
+      <p class="stage">Appears {{stageLabel @entry.stage}}</p>
+    </header>
+
+    <section>
+      <h2>What you see</h2>
+      <ul class="messages">
+        {{#each @entry.messages as |message|}}
+          <li>
+            <pre class="message"><code><ErrorText @text={{message.text}} /></code></pre>
+            <div class="origin">
+              <span>
+                <strong>{{message.package}}</strong>
+                {{#if message.versions}}
+                  <code>{{message.versions}}</code>
+                {{/if}}
+              </span>
+              {{#if message.source}}
+                <a href={{message.source}}>Source</a>
+              {{/if}}
+              <CopyButton @text={{message.text}} @label="error text" />
+            </div>
+            {{#if message.note}}
+              <p class="note"><InlineCode @text={{message.note}} /></p>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Why it happens</h2>
+      <div class="prose">{{trustHTML @entry.body}}</div>
+    </section>
+
+    <section>
+      <h2>What to do</h2>
+      <ol class="fixes">
+        {{#each @entry.fixes as |fix|}}
+          <li>
+            <h3>
+              {{fixLabel fix.kind}}{{#if fix.package}}: <code>{{fix.package}}</code>{{/if}}
+            </h3>
+            {{#if fix.when}}
+              <p class="when"><strong>When:</strong> <InlineCode @text={{fix.when}} /></p>
+            {{/if}}
+            {{#each (commandsFor fix) as |command|}}
+              <figure>
+                <figcaption>
+                  {{command.label}}
+                  <CopyButton @text={{command.code}} @label={{command.label}} />
+                </figcaption>
+                <pre><code>{{command.code}}</code></pre>
+              </figure>
+            {{/each}}
+            {{#if fix.steps}}
+              <div class="prose">{{trustHTML fix.steps}}</div>
+            {{/if}}
+            {{#if fix.url}}
+              <p><a href={{fix.url}}>{{fix.url}}</a></p>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ol>
+    </section>
+
+    {{#if @entry.related.length}}
+      <section>
+        <h2>Related errors</h2>
+        <ul>
+          {{#each @entry.related as |slug|}}
+            <li><LinkTo @route="error" @model={{slug}}><InlineCode
+                  @text={{titleOf slug}}
+                /></LinkTo></li>
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+
+    {{#if @entry.links.length}}
+      <section>
+        <h2>Read more</h2>
+        <ul>
+          {{#each @entry.links as |link|}}
+            <li><a href={{link.url}}>{{link.title}}</a></li>
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+
+    <p class="edit"><a href={{editUrl @entry.slug}}>Edit this page on GitHub</a></p>
+  </article>
+
+  <style scoped>
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      margin: 0;
+    }
+
+    .stage {
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+    }
+
+    .messages,
+    .fixes {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .messages li + li {
+      margin-top: 1.5rem;
+    }
+
+    .message {
+      background: var(--error-surface);
+      color: var(--error-text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .origin {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .origin span:first-child {
+      margin-right: auto;
+    }
+
+    .note {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    .fixes > li {
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .fixes h3 {
+      margin: 0;
+    }
+
+    .when {
+      margin: 0.35rem 0 0;
+    }
+
+    figure {
+      margin: 1rem 0 0;
+    }
+
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .edit {
+      margin-top: 3rem;
+    }
+  </style>
+</template> satisfies TOC<{ Args: { entry: ErrorEntry } }>;
