@@ -279,9 +279,9 @@ export class ErrorSearch extends Component<Signature> {
         <p role="status">
           {{this.count}}
           {{#if this.project}}
-            that the dependencies of
-            <strong>{{this.project.name}}</strong>
-            can cause.
+            that can affect
+            {{unless this.projects.uploaded "projects made with"}}
+            <strong>{{this.project.name}}</strong>.
             {{#if this.hidden}}
               The best match for this text,
               <LinkTo @route="error" @model={{this.hidden.slug}}><InlineCode

@@ -79,7 +79,9 @@ module("Rendering | ErrorSearch", function (hooks) {
     await select(blueprintSelect, "ember-cli@5.12.0");
 
     assert.deepEqual(titles(), ["new"]);
-    assert.dom("[role=status]").includesText("1 error that the dependencies of ember-cli 5.12.0");
+    assert
+      .dom("[role=status]")
+      .includesText("1 error that can affect projects made with ember-cli 5.12.0.");
     assert.true(window.location.search.includes("blueprint=ember-cli%405.12.0"));
     assert.dom("#conflicts").doesNotExist();
   });
@@ -91,7 +93,7 @@ module("Rendering | ErrorSearch", function (hooks) {
     assert.dom(blueprintSelect).hasValue("");
     assert.dom("section li").exists({ count: 1 });
     assert.dom("section li").includesText("ember-source ~3.28.0").includesText("Incompatible: old");
-    assert.dom("[role=status]").includesText("1 error that the dependencies of package.json");
+    assert.dom("[role=status]").includesText("1 error that can affect package.json.");
 
     await click("[role=status] + button");
 
