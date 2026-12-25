@@ -32,6 +32,27 @@ fixes:
       Read the output from the bottom up. `peer X from Y` is the rule, and `Found: X` is what the app has. Upgrade `Y` to a version that allows the `X` you have.
 
       `npm install --legacy-peer-deps` skips the check. The install then succeeds, but the mismatch is still there, and often comes back as a build error.
+reproductions:
+  - packages:
+      npm: "10.9.9"
+      ember-source: "7.5.0"
+      ember-qunit: "9.3.0"
+      "@ember/test-helpers": "2.9.6"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {
+            "ember-source": "7.5.0",
+            "ember-qunit": "9.3.0",
+            "@ember/test-helpers": "2.9.6"
+          }
+        }
+    run: "npx --yes npm@10.9.9 install"
 related:
   - pnpm-unmet-peer-dependencies
   - ember-qunit-unmet-peer-dependencies

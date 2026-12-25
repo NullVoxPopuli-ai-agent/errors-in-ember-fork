@@ -17,6 +17,17 @@ fixes:
     when: The stack trace names another addon
     steps: |
       Upgrade or replace the addon. A pin of `ember-cli-htmlbars` does not help.
+reproductions:
+  - packages:
+      ember-composable-helpers: "5.0.0"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6 ember-composable-helpers@5.0.0
+    run: pnpm vite build
 related:
   - embroider-vite-prebuild-failed
 ---

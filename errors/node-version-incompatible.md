@@ -21,6 +21,61 @@ fixes:
     when: The app needs an old Node.js version
     steps: |
       Install the version that `engines.node` asks for with your Node.js version manager.
+reproductions:
+  - title: ERR_PNPM_UNSUPPORTED_ENGINE
+    packages:
+      pnpm: "10.28.0"
+      node: "22.24.0"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {},
+          "engines": {
+            "node": "14.* || 16.*"
+          }
+        }
+    run: "npx --yes pnpm@10.28.0 install --engine-strict"
+  - title: EBADENGINE
+    packages:
+      npm: "10.9.9"
+      node: "22.24.0"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {},
+          "engines": {
+            "node": "14.* || 16.*"
+          }
+        }
+    run: "npx --yes npm@10.9.9 install --engine-strict"
+  - title: 'The engine "node" is incompatible with this module'
+    packages:
+      yarn: "1.22.22"
+      node: "22.24.0"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {},
+          "engines": {
+            "node": "14.* || 16.*"
+          }
+        }
+    run: "npx --yes yarn@1.22.22 install"
 ---
 
 `engines.node` in `package.json` lists the Node.js versions that the project supports. Older Ember blueprints list versions such as `14.* || 16.*`, which leaves out every current version.

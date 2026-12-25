@@ -24,6 +24,38 @@ fixes:
     when: "`requirejs is not defined`"
     steps: |
       Add `loader.js` to `devDependencies`.
+reproductions:
+  - title: Without ember-cli-htmlbars
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+      pnpm remove ember-cli-htmlbars
+    run: pnpm ember build
+  - title: Without ember-cli-babel
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+      pnpm remove ember-cli-babel
+    run: pnpm ember build
+  - title: Without loader.js
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+      pnpm remove loader.js
+    run: pnpm start
+    result: "Open `http://localhost:4200`, and look at the browser console."
 related:
   - v2-addon-needs-auto-import
   - embroider-webpack-version

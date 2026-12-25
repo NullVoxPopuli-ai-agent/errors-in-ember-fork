@@ -48,6 +48,24 @@ fixes:
     when: "The import is in an addon"
     steps: |
       Upgrade the addon, or replace it. Search `node_modules` for `from 'ember'` to find which one it is.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import Ember from 'ember';
+
+        export default class ApplicationRoute extends Route {
+          version = Ember.VERSION;
+        }
+    run: pnpm vite build
 links:
   - title: "JavaScript modules API (RFC 176)"
     url: https://rfcs.emberjs.com/id/0176-javascript-module-api

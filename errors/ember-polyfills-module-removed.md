@@ -36,6 +36,24 @@ fixes:
     when: "The import is in an addon"
     steps: |
       Upgrade the addon. If there is no newer release, patch the import with `pnpm patch`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { assign } from '@ember/polyfills';
+
+        export default class ApplicationRoute extends Route {
+          data = assign({}, { a: 1 });
+        }
+    run: pnpm vite build
 links:
   - title: "Deprecation guide: ember-polyfills-deprecate-assign"
     url: https://deprecations.emberjs.com/id/ember-polyfills-deprecate-assign
