@@ -199,4 +199,4 @@ reproductions:
 
 ## Blueprint versions
 
-`blueprints.json` has the dependencies of a new app, for each blueprint version. The "Started from" filter compares them with the `versions` of each message. After a new Ember release, or when an entry names a package for the first time, run `pnpm update:blueprints`.
+`blueprints.json` has the dependencies of a new app, for each blueprint version. The "Blueprint" and "Blueprint version" filters compare them with the `versions` of each message. After a new Ember release, or when an entry names a package for the first time, run `pnpm update:blueprints`.
