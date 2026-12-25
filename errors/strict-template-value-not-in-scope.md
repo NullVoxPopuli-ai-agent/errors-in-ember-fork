@@ -100,6 +100,13 @@ fixes:
       ```
 
       Where the code uses `Size` as a type, write `(typeof Size)[keyof typeof Size]`.
+  - kind: upgrade-addon
+    when: "The component is in a `.gts` file of a v1 addon, and only Embroider builds fail"
+    package: "@embroider/compat"
+    version: ">=3.6.3"
+    url: https://github.com/embroider-build/embroider/issues/2119
+    steps: |
+      TypeScript removes imports that only the template uses. If the update is not enough, set `onlyRemoveTypeImports: true` for the TypeScript plugin in the Babel options of the addon.
 reproductions:
   - packages:
       ember-source: "7.5.0"

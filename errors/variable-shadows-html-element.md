@@ -18,6 +18,10 @@ messages:
   - text: "Cannot convert object to primitive value"
     package: ember-source
     note: "A block param from `(hash)`, on 6.12 and 7.5. Ember fails while it writes the message above."
+  - text: "unreachable"
+    package: ember-source
+    source: https://github.com/emberjs/ember.js/issues/16826
+    note: "A block param. Reported from 3.3 to 3.18, as `Uncaught Error: unreachable`."
 fixes:
   - kind: change-code
     when: "It is a variable or an import"
