@@ -11,6 +11,10 @@ fixes:
     version: "^4.1.1"
     steps: |
       Many addons bring their own copy of `@ember/test-waiters`. An override gives all of them the same one.
+conflicts:
+  - packages:
+      "@ember/test-waiters": "<3.0.2"
+      "@embroider/compat": ">=3.0.0"
 ---
 
 Versions before 3.0.2 look at the module name to find out who made a waiter. Embroider changes those names, so two waiters can end up as one, and tests stop waiting.

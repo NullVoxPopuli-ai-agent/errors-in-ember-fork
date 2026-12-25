@@ -40,6 +40,16 @@ fixes:
     packages:
       "@ember/test-helpers": "^5.8.1"
       "ember-qunit": "^9.3.0"
+conflicts:
+  - packages:
+      ember-load-initializers: "<3.0.0"
+      "@embroider/vite": ">=1.0.0"
+  - packages:
+      ember-data: ">=3.28.0 <4.12.0"
+      "@embroider/vite": ">=1.0.0"
+  - packages:
+      "@ember/test-helpers": ">=2.0.0 <3.0.0"
+      "@embroider/vite": ">=1.0.0"
 reproductions:
   - title: "`ember-load-initializers` 2"
     packages:

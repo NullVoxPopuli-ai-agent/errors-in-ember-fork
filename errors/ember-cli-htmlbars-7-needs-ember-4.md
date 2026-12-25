@@ -17,6 +17,11 @@ fixes:
     packages:
       "ember-source": ">=4.0.0"
       "ember-cli-htmlbars": "^7.0.1"
+conflicts:
+  - packages:
+      ember-cli-htmlbars: ">=7.0.0"
+      ember-source: "<4.0.0"
+    note: "The install stops at this unless you use `--legacy-peer-deps`."
 reproductions:
   - packages:
       ember-cli-htmlbars: "7.0.1"

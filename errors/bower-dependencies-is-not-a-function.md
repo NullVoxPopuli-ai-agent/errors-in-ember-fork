@@ -19,6 +19,10 @@ fixes:
       Upgrade ember-source one LTS at a time, before ember-cli. ember-upgrade does this for you.
 
       ember-source 4.0 is enough for ember-cli 5.0, if the app has `ember-auto-import` 2. After that you can move ember-cli on its own: a new ember-cli 4.12 app builds and passes its tests with ember-cli 7.5.
+conflicts:
+  - packages:
+      ember-cli: ">=5.0.0"
+      ember-source: "<4.0.0"
 reproductions:
   - title: In a classic app
     packages:

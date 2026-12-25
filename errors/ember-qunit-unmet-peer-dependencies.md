@@ -67,6 +67,21 @@ fixes:
       "ember-cli": "~4.12.2"
     steps: |
       ember-qunit 7 and 8 ask for ember-source 4, but these versions don't. Call `loadTests()` in `tests/test-helper.js`.
+conflicts:
+  - packages:
+      ember-qunit: ">=5.0.0 <7.0.0"
+      "@ember/test-helpers": ">=3.0.0"
+  - packages:
+      ember-qunit: ">=7.0.0"
+      "@ember/test-helpers": "<3.0.3"
+    note: "With ember-qunit 8 or newer, only the install reports it."
+  - packages:
+      ember-qunit: ">=7.0.0 <8.0.0"
+      ember-source: "<4.0.0"
+  - packages:
+      ember-qunit: ">=5.0.0 <9.2.0"
+      qunit: ">=3.0.0"
+    note: "With ember-qunit 8 or newer, only the install reports it."
 reproductions:
   - title: ember-qunit has the following unmet peerDependencies
     packages:

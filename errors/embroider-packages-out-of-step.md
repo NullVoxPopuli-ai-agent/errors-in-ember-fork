@@ -22,6 +22,13 @@ fixes:
       "@embroider/core": "^4.6.11"
       "@embroider/compat": "^4.1.30"
       "@embroider/vite": "^1.8.6"
+conflicts:
+  - packages:
+      "@embroider/vite": ">=1.0.0"
+      "@embroider/core": "<4.0.0"
+  - packages:
+      "@embroider/compat": "<4.0.0"
+      "@embroider/core": ">=4.0.0"
 reproductions:
   - title: "`@embroider/core` and `@embroider/compat` 3"
     packages:

@@ -20,6 +20,11 @@ fixes:
     version: "^7.26.11"
     steps: |
       Stay on the last 7.x version. It works with ember-auto-import 1.
+conflicts:
+  - packages:
+      ember-cli-babel: ">=8.0.0"
+      ember-auto-import: "<2.2.0"
+    without: ["@embroider/vite"]
 reproductions:
   - packages:
       ember-cli-babel: "8.3.2"

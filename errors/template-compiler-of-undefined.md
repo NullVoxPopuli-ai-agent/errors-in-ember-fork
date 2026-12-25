@@ -48,6 +48,10 @@ fixes:
       A build passed with this pin for `ember-modal-dialog` 4 and 5, `ember-tooltips` 3 and 4, `ember-wormhole` 0.6, `@ember/legacy-built-in-components` 0.5, `ember-svg-jar` 2 and `ember-concurrency` 2.
 
       The pin is not enough for `ember-power-select` 6, `ember-css-modules`, `ember-paper`, `liquid-fire` 0.34 and `@ember/test-helpers` 2 and 3. They then fail with another error.
+conflicts:
+  - packages:
+      ember-cli-htmlbars: "<7.0.0"
+      ember-source: ">=7.0.0"
 reproductions:
   - packages:
       ember-svg-jar: "2.7.1"

@@ -34,6 +34,13 @@ fixes:
     when: "You are on Vite"
     steps: |
       Remove `ember-template-imports` from the app. `ember()` from `@embroider/vite` handles `.gjs` and `.gts`.
+conflicts:
+  - packages:
+      ember-template-imports: ">=1.0.0 <2.0.0"
+      ember-source: "<3.25.0"
+  - packages:
+      ember-template-imports: ">=2.0.0 <4.0.0"
+      ember-source: "<3.27.0"
 ---
 
 This addon lets a classic build read `<template>` tags.

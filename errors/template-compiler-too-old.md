@@ -60,6 +60,11 @@ fixes:
       ```
 
       `compilerPath` is `ember-source/dist/ember-template-compiler.js` for ember-source 6 and older.
+conflicts:
+  - packages:
+      babel-plugin-ember-template-compilation: ">=2.0.0 <3.0.0"
+      ember-source: ">=7.0.0"
+    note: "Setting `compilerPath` also solves it."
 reproductions:
   - title: Version 2.4 with ember-source 7
     packages:
