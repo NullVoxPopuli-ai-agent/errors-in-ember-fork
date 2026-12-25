@@ -15,6 +15,17 @@ fixes:
     url: https://github.com/mainmatter/ember-vite-codemod
     steps: |
       Rename the file to `ember-cli-build.mjs`, and use `import` and `export default` in it, as new Vite apps do.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    run: |
+      npm pkg set type=module
+      pnpm ember build
 related:
   - ember-cli-cleanup-error
 ---

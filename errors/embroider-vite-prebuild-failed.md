@@ -24,6 +24,30 @@ fixes:
       ```
 
       "Could not resolve ember-cli" means that `ember-cli` is not in your `package.json`. Add it, or remove `classicEmberSupport()` from `vite.config.mjs` if no v1 addon is left.
+reproductions:
+  - title: With a build
+    packages:
+      ember-svg-jar: "2.7.1"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6 ember-svg-jar@2.7.1
+    run: pnpm vite build
+  - title: With the dev server
+    packages:
+      ember-svg-jar: "2.7.1"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6 ember-svg-jar@2.7.1
+    run: pnpm start
+    result: Look at the output in the terminal.
 ---
 
 `classicEmberSupport()` runs a small `ember-cli` build for v1 addons before Vite starts.

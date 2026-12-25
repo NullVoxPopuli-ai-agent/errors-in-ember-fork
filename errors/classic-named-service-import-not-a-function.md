@@ -13,6 +13,24 @@ fixes:
       ```js
       import { inject as service } from "@ember/service";
       ```
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+      ember-cli: "3.28.6"
+    project: |
+      pnpm dlx ember-cli@3.28.6 new my-app --skip-npm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@3.28.12 ember-cli@3.28.6
+    files:
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service router;
+        }
+    run: pnpm start
+    result: "Open `http://localhost:4200`, and look at the browser console."
 related:
   - importing-inject-from-ember-service
 ---

@@ -48,6 +48,17 @@ fixes:
       A build passed with this pin for `ember-modal-dialog` 4 and 5, `ember-tooltips` 3 and 4, `ember-wormhole` 0.6, `@ember/legacy-built-in-components` 0.5, `ember-svg-jar` 2 and `ember-concurrency` 2.
 
       The pin is not enough for `ember-power-select` 6, `ember-css-modules`, `ember-paper`, `liquid-fire` 0.34 and `@ember/test-helpers` 2 and 3. They then fail with another error.
+reproductions:
+  - packages:
+      ember-svg-jar: "2.7.1"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6 ember-svg-jar@2.7.1
+    run: pnpm vite build
 related:
   - embroider-vite-prebuild-failed
   - ember-cli-cleanup-error

@@ -15,6 +15,150 @@ fixes:
       Two versions of 4.x are enough to cause the problem. Reproduced with 4.1.0 and 4.1.2.
 
       If your addons only have versions 2 and 3, pin `3.1.0`.
+reproductions:
+  - title: The timing problem, in a Vite app
+    packages:
+      "@ember/test-waiters": "4.1.2"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      wait-addon/package.json: |
+        {
+          "name": "wait-addon",
+          "version": "1.0.0",
+          "keywords": [
+            "ember-addon"
+          ],
+          "type": "module",
+          "exports": {
+            ".": "./index.js",
+            "./addon-main.js": "./addon-main.cjs"
+          },
+          "dependencies": {
+            "@embroider/addon-shim": "^1.9.0",
+            "@ember/test-waiters": "4.1.0"
+          },
+          "ember-addon": {
+            "version": 2,
+            "type": "addon",
+            "main": "addon-main.cjs"
+          }
+        }
+      wait-addon/addon-main.cjs: |
+        const { addonV1Shim } = require('@embroider/addon-shim');
+        module.exports = addonV1Shim(__dirname);
+      wait-addon/index.js: |
+        import { waitForPromise } from '@ember/test-waiters';
+
+        export function addonWait(ms) {
+          return waitForPromise(new Promise((resolve) => setTimeout(resolve, ms)));
+        }
+      tests/unit/waiters-test.js: |
+        import { module, test } from 'qunit';
+        import { settled } from '@ember/test-helpers';
+        import { setupTest } from 'ember-qunit';
+        import { waitForPromise } from '@ember/test-waiters';
+        import { addonWait } from 'wait-addon';
+
+        module('two copies', function (hooks) {
+          setupTest(hooks);
+
+          test('settled waits for the app after the addon has waited', async function (assert) {
+            waitForPromise(Promise.resolve());
+            await settled();
+            addonWait(10);
+            await settled();
+
+            let done = false;
+            let promise = waitForPromise(
+              new Promise((resolve) => setTimeout(resolve, 100)),
+            ).then(() => (done = true));
+
+            await settled();
+            assert.true(done, 'settled() waited for the app');
+            await promise;
+          });
+        });
+    run: |
+      pnpm add --save-dev @ember/test-waiters@4.1.2 file:./wait-addon
+      pnpm test
+    result: "The test fails with `settled() waited for the app`, because `settled()` returned at once."
+  - title: The missing module, in a classic app
+    packages:
+      "@ember/test-waiters": "3.1.0"
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    files:
+      wait-addon/package.json: |
+        {
+          "name": "wait-addon",
+          "version": "1.0.0",
+          "keywords": [
+            "ember-addon"
+          ],
+          "type": "module",
+          "exports": {
+            ".": "./index.js",
+            "./addon-main.js": "./addon-main.cjs"
+          },
+          "dependencies": {
+            "@embroider/addon-shim": "^1.9.0",
+            "@ember/test-waiters": "4.1.2"
+          },
+          "ember-addon": {
+            "version": 2,
+            "type": "addon",
+            "main": "addon-main.cjs"
+          }
+        }
+      wait-addon/addon-main.cjs: |
+        const { addonV1Shim } = require('@embroider/addon-shim');
+        module.exports = addonV1Shim(__dirname);
+      wait-addon/index.js: |
+        import { waitForPromise } from '@ember/test-waiters';
+
+        export function addonWait(ms) {
+          return waitForPromise(new Promise((resolve) => setTimeout(resolve, ms)));
+        }
+      tests/unit/waiters-test.js: |
+        import { module, test } from 'qunit';
+        import { settled } from '@ember/test-helpers';
+        import { setupTest } from 'ember-qunit';
+        import { waitForPromise } from '@ember/test-waiters';
+        import { addonWait } from 'wait-addon';
+
+        module('two copies', function (hooks) {
+          setupTest(hooks);
+
+          test('settled waits for the app after the addon has waited', async function (assert) {
+            waitForPromise(Promise.resolve());
+            await settled();
+            addonWait(10);
+            await settled();
+
+            let done = false;
+            let promise = waitForPromise(
+              new Promise((resolve) => setTimeout(resolve, 100)),
+            ).then(() => (done = true));
+
+            await settled();
+            assert.true(done, 'settled() waited for the app');
+            await promise;
+          });
+        });
+    run: |
+      pnpm add --save-dev @ember/test-waiters@3.1.0 file:./wait-addon
+      pnpm start
+    result: "Open `http://localhost:4200/tests`, and look at the browser console."
 related:
   - test-waiters-too-old-for-embroider
   - v2-addon-needs-auto-import
