@@ -29,6 +29,7 @@ fixes:
       ```
 related:
   - template-action-removed
+  - actions-name-clash
 ---
 
 `{{action "save"}}` looks for a method named `save` in the `actions` hash of the component or controller. It is not there, or its name is spelled differently.
