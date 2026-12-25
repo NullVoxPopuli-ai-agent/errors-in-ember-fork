@@ -36,6 +36,12 @@ fixes:
   - kind: realign-dependencies
     packages:
       "@babel/core": "^7.29.17"
+  - kind: upgrade-addon
+    when: The error names `ember-concurrency/async-arrow-task-transform`
+    package: ember-concurrency
+    version: "^5.3.0"
+    steps: |
+      5.2 accepts only Babel 7. 5.3 accepts Babel 7 and 8.
 reproductions:
   - packages:
       "@babel/core": "8.1.9"

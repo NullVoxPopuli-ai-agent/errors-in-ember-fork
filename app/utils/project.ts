@@ -33,6 +33,8 @@ const tools = [
   "only-allow",
   "ember-vite-codemod",
   "@embroider/template-tag-codemod",
+  "@svg-jar/codemod",
+  "ember.nvp",
 ];
 
 /**
@@ -45,6 +47,8 @@ const parts: Record<string, string[]> = {
   "@babel/parser": ["@babel/core", "ember-cli-babel"],
   "@babel/preset-env": ["ember-cli-babel"],
   "@babel/template": ["@babel/core", "ember-cli-babel"],
+  "@ember-data/request-utils": ["ember-data"],
+  "@ember-data/store": ["ember-data"],
   "@embroider/core": ["@embroider/compat", "@embroider/vite", "@embroider/webpack"],
   "@embroider/shared-internals": ["@embroider/compat", "@embroider/core", "@embroider/vite"],
   "@glimmer/tracking": ["ember-source"],
@@ -57,6 +61,7 @@ const parts: Record<string, string[]> = {
   "clean-css": ["ember-cli"],
   "content-tag": ["ember-template-imports", "@embroider/core", "@embroider/vite"],
   "ember-cli-preprocess-registry": ["ember-cli"],
+  "ember-eslint-parser": ["eslint-plugin-ember"],
   fastboot: ["ember-cli-fastboot"],
   rolldown: ["vite"],
   rollup: ["vite"],

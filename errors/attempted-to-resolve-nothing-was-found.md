@@ -31,6 +31,16 @@ fixes:
         <MyButton />
       </template>
       ```
+  - kind: change-code
+    when: The template belongs to an addon, and the app has no `@embroider/compat`
+    steps: |
+      Add a file to the app for each name, which exports the one of the addon. For ember-cli-notifications, `app/components/ecn-icon-error.js` is:
+
+      ```js
+      export { default } from "ember-cli-notifications/components/ecn-icon-error";
+      ```
+
+      `ember-addon.app-js` in the `package.json` of the addon lists the files. ember-cli and `@embroider/compat` add them to the app by themselves, and an app from ember.nvp does not. Its `app/app.js` also has to register the folder, with `...import.meta.glob("./components/**/*", { eager: true })`.
 ---
 
 An `.hbs` template refers to components, helpers and modifiers by name. Ember looks the name up when the template renders, and found nothing under that name.
