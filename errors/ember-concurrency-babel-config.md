@@ -46,6 +46,13 @@ fixes:
       ```
 
       An addon with tasks needs the plugin in its own Babel config.
+  - kind: change-config
+    when: "The plugin is there, but in the config of another blueprint"
+    steps: |
+      The plugin is in a place that the build does not read.
+
+      - A classic build reads `babel: { plugins: […] }` in `ember-cli-build.js`. It ignores a `babel.config.mjs`, and `plugins` inside of `"ember-cli-babel"`.
+      - A Vite app reads `babel.config.mjs` or `babel.config.js`. It does not compile your code with the `babel` option of `ember-cli-build.mjs`.
   - kind: change-code
     when: "The plugin is there already"
     steps: |
