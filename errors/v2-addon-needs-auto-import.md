@@ -19,6 +19,10 @@ messages:
     package: "@embroider/addon-shim"
     versions: ">=0.40.0"
     note: "The same problem with ember-qunit 8 or newer."
+  - text: "To use these addons, your app needs ember-auto-import >= 2: ember-source"
+    package: "ember-auto-import"
+    versions: ">=2.0.0"
+    note: "Comes from ember-scoped-css 0.22 or older in an app with ember-source 3.28. ember-scoped-css depends on its own copy of ember-source 4 or 5."
 fixes:
   - kind: realign-dependencies
     packages:
@@ -49,7 +53,28 @@ conflicts:
       "@ember/test-waiters": ">=4.0.0"
       ember-auto-import: "<2.0.0"
     without: ["@embroider/vite"]
+  - packages:
+      ember-concurrency: ">=4.0.0"
+      ember-auto-import: "<2.0.0"
+    without: ["@embroider/vite"]
+  - packages:
+      ember-scoped-css: ">=0.10.0 <1.0.0"
+      ember-auto-import: "<2.0.0"
+    without: ["@embroider/vite"]
 reproductions:
+  - title: "ember-scoped-css"
+    packages:
+      ember-source: "3.28.12"
+      ember-auto-import: "1.12.2"
+      ember-scoped-css: "0.22.0"
+      ember-scoped-css-compat: "10.1.0"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+      npm install --legacy-peer-deps --save-dev ember-scoped-css@0.22.0 ember-scoped-css-compat@10.1.0
+    run: npx ember build
   - title: "ember-qunit 6"
     packages:
       ember-qunit: "6.0.0"

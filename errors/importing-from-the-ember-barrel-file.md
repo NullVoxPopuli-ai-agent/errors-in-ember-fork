@@ -13,7 +13,16 @@ messages:
   - text: '[vite]: Rolldown failed to resolve import "ember" from "${file}".'
     package: vite
     note: "With ember-source 7.0.0 or newer. Seen with vite 8.4.6. The file name shows whether the import is in your app or in an addon."
+  - text: "Could not find module `ember` imported from `${module}`"
+    package: "loader.js"
+    note: "In the browser, in a classic build with ember-source 7."
 fixes:
+  - kind: upgrade-addon
+    when: "The file is in `ember-concurrency`"
+    package: "ember-concurrency"
+    version: "^5.3.1"
+    steps: |
+      Every version before 5.0.0 imports `ember`. Version 5 needs `task(async () => {})` and its Babel plugin.
   - kind: realign-dependencies
     when: The file is in a package of the Ember blueprint
     packages:
@@ -57,6 +66,9 @@ conflicts:
       "@ember/test-waiters": "<4.0.0"
       ember-source: ">=7.0.0"
       "@embroider/vite": ">=1.0.0"
+  - packages:
+      ember-concurrency: "<5.0.0"
+      ember-source: ">=7.0.0"
 reproductions:
   - packages:
       ember-source: "7.5.0"
@@ -73,6 +85,26 @@ reproductions:
 
         export default class ApplicationRoute extends Route {
           version = Ember.VERSION;
+        }
+    run: pnpm vite build
+  - title: "ember-concurrency 4"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      ember-concurrency: "4.0.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add -D ember-source@7.5.0 ember-concurrency@4.0.6
+    files:
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { timeout } from 'ember-concurrency';
+
+        export default class ApplicationRoute extends Route {
+          model() {
+            return timeout(1);
+          }
         }
     run: pnpm vite build
 links:
