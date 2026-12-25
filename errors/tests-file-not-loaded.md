@@ -29,6 +29,27 @@ fixes:
       ```html
       <script src="{{rootURL}}assets/tests.js"></script>
       ```
+reproductions:
+  - packages:
+      ember-cli: "3.28.6"
+      ember-qunit: "5.0.0"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm uninstall @ember/test-helpers qunit
+      npm install --save-dev ember-qunit@5.0.0
+    files:
+      tests/test-helper.js: |
+        import Application from 'my-app/app';
+        import config from 'my-app/config/environment';
+        import { setApplication } from '@ember/test-helpers';
+        import { start } from 'ember-qunit';
+
+        setApplication(Application.create(config.APP));
+
+        start();
+    run: "npx ember test"
 related:
   - could-not-find-module
   - array-prototype-extensions-removed

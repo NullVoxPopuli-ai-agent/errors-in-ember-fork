@@ -53,6 +53,50 @@ fixes:
       "ember-qunit": "^4.6.0"
     steps: |
       ember-qunit 4.6 still runs them, on ember-source 3.28 too. It has both ways to write tests, so you can change one file at a time.
+reproductions:
+  - title: "moduleForComponent"
+    packages:
+      ember-source: "3.28.12"
+      ember-qunit: "5.1.5"
+      "@ember/test-helpers": "2.9.6"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev ember-source@3.28.12 ember-qunit@5.1.5 @ember/test-helpers@2.9.6
+    files:
+      tests/integration/example-test.js: |
+        import { moduleForComponent, test } from 'ember-qunit';
+        import { hbs } from 'ember-cli-htmlbars';
+
+        moduleForComponent('my-button', 'Integration | my-button', { integration: true });
+
+        test('it renders', function (assert) {
+          this.render(hbs`{{my-button}}`);
+          assert.ok(true);
+        });
+    run: "npx ember test"
+    result: "The command does not exit after the tests. Stop it with Ctrl+C."
+  - title: "module"
+    packages:
+      ember-qunit: "5.1.5"
+      "@ember/test-helpers": "2.9.6"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev ember-qunit@5.1.5 @ember/test-helpers@2.9.6
+    files:
+      tests/unit/example-test.js: |
+        import { module, test } from 'ember-qunit';
+
+        module('Unit | example', function () {
+          test('it works', function (assert) {
+            assert.ok(true);
+          });
+        });
+    run: "npx ember test"
+    result: "The command does not exit after the tests. Stop it with Ctrl+C."
 related:
   - ember-test-helpers-module-removed
   - ember-data-old-test-setup

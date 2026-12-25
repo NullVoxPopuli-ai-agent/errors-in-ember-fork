@@ -25,6 +25,13 @@ messages:
     note: "Part of an `ERESOLVE` error, with `@ember/test-helpers` 3 on ember-source 3.28 or 6."
   - text: "✕ unmet peer @ember/test-helpers@${range}: found ${version}"
     package: pnpm
+  - text: |-
+      ember-qunit has the following unmet peerDependencies:
+
+      	* qunit: `^2.13.0`; it was resolved to `${version}`
+    package: ember-qunit
+    versions: ">=5.0.0 <8.0.0"
+    note: "With qunit 3, which needs ember-qunit 9.2 or newer, or with qunit 2.12 and older."
 fixes:
   - kind: realign-dependencies
     when: You have ember-source 7

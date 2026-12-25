@@ -36,6 +36,39 @@ fixes:
     when: "You can move to Vite"
     steps: |
       Vite loads v2 addons by itself, without `ember-auto-import`.
+reproductions:
+  - title: "ember-qunit 6"
+    packages:
+      ember-qunit: "6.0.0"
+      ember-auto-import: "1.12.2"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev ember-qunit@6.0.0 ember-auto-import@1.12.2
+    run: "npx ember build --environment=test"
+  - title: "A v2 addon"
+    packages:
+      "@ember/test-waiters": "4.1.2"
+      ember-auto-import: "1.12.2"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev @ember/test-waiters@4.1.2 ember-auto-import@1.12.2
+    run: "npx ember build"
+  - title: "An addon without ember-auto-import"
+    packages:
+      "@ember/test-waiters": "4.1.2"
+      "@ember/test-helpers": "2.9.6"
+      ember-auto-import: "2.13.2"
+      node: "20.19.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm pkg set 'overrides[@ember/test-waiters]=4.1.2'
+      npm install --save-dev @ember/test-waiters@4.1.2 @ember/test-helpers@2.9.6 ember-auto-import@2.13.2 webpack@5.114.3
+    run: "npx ember build --environment=test"
 ---
 
 A v2 addon is a normal npm package, and ember-qunit is one since version 8. ember-qunit 6 and 7 are not, but they use `ember-auto-import` 2 themselves, which has the same rule. A classic `ember-cli` build can only load one through `ember-auto-import`.

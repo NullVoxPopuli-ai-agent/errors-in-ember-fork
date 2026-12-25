@@ -12,6 +12,8 @@ fixes:
     steps: |
       Run `pnpm why @ember/test-waiters` to see the copies. After the override, it must list one version.
 
+      This needs `@ember/test-helpers` 3 or newer. Version 2 can't load version 4 of this package, and the build says that `@ember/test-helpers` needs to depend on `ember-auto-import`. Pin `3.1.0` in that case.
+
       Two versions of 4.x are enough to cause the problem. Reproduced with 4.1.0 and 4.1.2.
 
       If your addons only have versions 2 and 3, pin `3.1.0`.

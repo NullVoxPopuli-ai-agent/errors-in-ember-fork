@@ -5,6 +5,9 @@ messages:
   - text: "No tests were run."
     package: qunit
     note: "In a classic app, with ember-qunit 9.0.0 or newer. The app itself works."
+  - text: "# tests 0"
+    package: testem
+    note: "With qunit 3, `ember test` prints this and passes, although no test ran. The page in the browser has the error."
 fixes:
   - kind: change-code
     steps: |
