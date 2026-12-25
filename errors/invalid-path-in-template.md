@@ -14,15 +14,9 @@ messages:
   - text: "Invalid invocation of a interpolated string"
     package: "ember-source"
     versions: ">=5.9.0"
-  - text: '${path2Type} "${original}" cannot be called as a sub-expression, replace () with'
-    package: "ember-source"
-    versions: ">=4.5.0 <5.9.0"
-  - text: '${path2Type} "" cannot be called as a sub-expression, replace () with'
-    package: "ember-source"
-    versions: ">=4.5.0 <5.9.0"
   - text: '${type} "${value}" cannot be called as a sub-expression, replace (${value}) with ${value}'
     package: "ember-source"
-    versions: ">=5.9.0"
+    versions: ">=4.5.0"
   - text: "Unexpected literal `${value}`"
     package: "ember-source"
     versions: ">=5.9.0"
