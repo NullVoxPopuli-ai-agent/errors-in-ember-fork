@@ -64,6 +64,29 @@ fixes:
 
       export const state = new State();
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      "@babel/core": "8.1.9"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+      pnpm add -D @babel/core@8.1.9
+    files:
+      app/templates/application.gjs: |
+        import Demo from '../components/demo';
+
+        <template><Demo /></template>
+      app/components/demo.js: |
+        import Component from '@glimmer/component';
+        import { tracked } from '@glimmer/tracking';
+
+        export default class Demo extends Component {
+          @tracked
+        }
+    run: pnpm build
 related:
   - decorators-private-field
   - tracked-decorator-misuse

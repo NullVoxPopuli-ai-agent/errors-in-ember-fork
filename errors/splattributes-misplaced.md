@@ -25,6 +25,20 @@ fixes:
       ```hbs
       <div class="card" ...attributes>{{yield}}</div>
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>{{...attributes}}</p>
+        </template>
+    run: pnpm build
 ---
 
 `...attributes` marks the element that gets the attributes and modifiers from the caller.

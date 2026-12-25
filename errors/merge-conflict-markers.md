@@ -23,6 +23,24 @@ fixes:
       ```
 
       This lists each marker that is not committed yet, and also whitespace errors. For files that are committed, use `git grep -nE "^(<{7}|={7}|>{7})"`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <<<<<<< HEAD
+          <p>Hello</p>
+        =======
+          <p>Hi</p>
+        >>>>>>> main
+        </template>
+    run: pnpm build
 ---
 
 The template parser reads `<<<<<<<` as the start of a tag, so the message is about a tag that you did not write.

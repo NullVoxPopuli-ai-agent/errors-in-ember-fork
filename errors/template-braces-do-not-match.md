@@ -128,6 +128,20 @@ fixes:
       | `'CLOSE_SEXPR'` | `{{format (now))}}`, or `()` | remove the extra parenthesis |
       | `'CLOSE_SEXPR'` | `{{on "click" () => this.save()}}` | `{{on "click" this.save}}` |
       | `'SEP'` | `{{format size=1 this.name}}` | `{{format this.name size=1}}` |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>{{{@name}}</p>
+        </template>
+    run: pnpm build
 related:
   - template-javascript-syntax
   - template-block-not-closed

@@ -170,6 +170,22 @@ fixes:
     when: "`eq`, `not`, `and`, `or` or `gt` is not defined"
     steps: |
       They are built in from ember-source 7.1 on. For older versions, install `ember-truth-helpers`. In a `.gjs` or `.gts` file, also import them from it.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          {{#if @open && @ready}}
+            <p>Hello</p>
+          {{/if}}
+        </template>
+    run: pnpm build
 related:
   - template-braces-do-not-match
   - block-params-syntax
