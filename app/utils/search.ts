@@ -67,6 +67,8 @@ function containsParts(text: string, parts: string[]): boolean {
 export function createSearch(errors: ErrorSummary[]) {
   const index = errors.map((error) => {
     const title = normalize(error.title);
+    const names = [error.slug, ...error.messages.map((message) => message.package)];
+    const own = wordsOf(`${title} ${normalize(names.join(" "))}`);
     const messages = error.messages.map((message) => {
       const text = normalize(message.text);
       const parts = splitPlaceholders(text)
@@ -79,50 +81,51 @@ export function createSearch(errors: ErrorSummary[]) {
         text,
         parts,
         fixedLength: parts.join("").length,
-        words: wordsOf(parts.join(" ")),
+        words: new Set([...own, ...wordsOf(parts.join(" "))]),
       };
     });
 
-    const names = [error.slug, ...error.messages.map((message) => message.package)];
-    const own = wordsOf(`${title} ${normalize(names.join(" "))}`);
-
-    return { error, title, messages, own };
+    return { error, title, messages };
   });
 
   const counts = new Map<string, number>();
 
-  for (const { own, messages } of index) {
-    for (const word of new Set([...own, ...messages.flatMap((message) => message.words)])) {
+  for (const { messages } of index) {
+    for (const word of new Set(messages.flatMap((message) => [...message.words]))) {
       counts.set(word, (counts.get(word) ?? 0) + 1);
     }
   }
 
-  function weight(word: string) {
-    return Math.log(1 + (index.length + 1) / (counts.get(word) ?? 0.5));
+  const vocabulary = [...counts.keys()];
+
+  /** How much each word of a search counts for, and the longer words that it starts. */
+  function termsOf(query: string) {
+    return wordsOf(query).map((word) => ({
+      word,
+      weight: Math.log(1 + (index.length + 1) / (counts.get(word) ?? 0.5)),
+      longer: word.length > 2 ? vocabulary.filter((other) => other.startsWith(word)) : [],
+    }));
   }
 
   function scoreMessage(
     query: string,
-    words: string[],
-    entry: (typeof index)[number],
-    candidate: (typeof index)[number]["messages"][number],
+    terms: ReturnType<typeof termsOf>,
+    title: string,
+    { text, parts, fixedLength, words }: (typeof index)[number]["messages"][number],
   ): number {
-    const { text, parts, fixedLength } = candidate;
-
     if (fixedLength >= MIN_FIXED && containsParts(query, parts)) return 1000 + fixedLength;
-    if (text.includes(query) || entry.title.includes(query))
-      return 100 + query.length / text.length;
+
+    // The more of a text the search covers, the better the match.
+    if (title.includes(query)) return 200 + query.length / title.length;
+    if (text.includes(query)) return 100 + query.length / text.length;
 
     let total = 0;
     let found = 0;
 
-    for (const word of words) {
-      const value = weight(word);
-      const known = [...candidate.words, ...entry.own];
-
-      total += value;
-      if (known.includes(word)) found += value;
-      else if (word.length > 2 && known.some((other) => other.startsWith(word))) found += value / 2;
+    for (const { word, weight, longer } of terms) {
+      total += weight;
+      if (words.has(word)) found += weight;
+      else if (longer.some((other) => words.has(other))) found += weight / 2;
     }
 
     const coverage = total === 0 ? 0 : found / total;
@@ -141,7 +144,7 @@ export function createSearch(errors: ErrorSummary[]) {
       });
     }
 
-    const words = wordsOf(query);
+    const terms = termsOf(query);
 
     return index
       .flatMap((entry) => {
@@ -149,7 +152,7 @@ export function createSearch(errors: ErrorSummary[]) {
           .map((candidate) => ({
             error: entry.error,
             message: candidate.message,
-            score: scoreMessage(query, words, entry, candidate),
+            score: scoreMessage(query, terms, entry.title, candidate),
           }))
           .sort((a, b) => b.score - a.score);
 

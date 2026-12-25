@@ -4,16 +4,16 @@ stage: runtime
 messages:
   - text: "Attempted to resolve `${name}`, which was expected to be a component, but nothing was found."
     package: ember-source
-    versions: ">=3.28.0"
+    versions: ">=3.25.0"
   - text: "Attempted to resolve `${name}`, which was expected to be a helper, but nothing was found."
     package: ember-source
-    versions: ">=3.28.0"
+    versions: ">=3.25.0"
   - text: "Attempted to resolve `${name}`, which was expected to be a component or helper, but nothing was found."
     package: ember-source
-    versions: ">=3.28.0"
+    versions: ">=3.25.0"
   - text: "Attempted to resolve `${name}`, which was expected to be a modifier, but nothing was found."
     package: ember-source
-    versions: ">=3.28.0"
+    versions: ">=3.25.0"
 fixes:
   - kind: change-code
     when: The template is an `.hbs` file

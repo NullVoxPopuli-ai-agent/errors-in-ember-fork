@@ -24,6 +24,7 @@ body {
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 h1 {

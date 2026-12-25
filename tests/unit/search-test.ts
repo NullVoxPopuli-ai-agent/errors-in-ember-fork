@@ -70,6 +70,18 @@ module("Unit | search", function () {
     assert.deepEqual(slugs("ERR_PNPM_NO"), ["no-matching-version"]);
   });
 
+  test("a match in the title comes before a match in the text", function (assert) {
+    const [first] = createSearch([
+      error("in-text", "ember-source", "Something about inject"),
+      {
+        ...error("in-title", "ember-source", "Something else"),
+        title: "The `inject` export is gone",
+      },
+    ])("inject");
+
+    assert.strictEqual(first?.error.slug, "in-title");
+  });
+
   test("words in another order find it", function (assert) {
     assert.strictEqual(slugs("deprecated inject service")[0], "inject");
   });
