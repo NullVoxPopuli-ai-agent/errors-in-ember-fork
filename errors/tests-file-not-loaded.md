@@ -29,6 +29,9 @@ fixes:
       ```html
       <script src="{{rootURL}}assets/tests.js"></script>
       ```
+affects:
+  - packages:
+      "ember-cli": "*"
 reproductions:
   - packages:
       ember-cli: "3.28.6"
