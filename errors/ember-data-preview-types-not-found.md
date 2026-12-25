@@ -18,6 +18,9 @@ fixes:
     when: "You don't use ember-data"
     steps: |
       Remove the lines about `ember-data`, `@ember-data` and `@warp-drive`. For a new app, use `ember new my-app --no-ember-data` with ember-cli 6.3 or newer.
+affects:
+  - packages:
+      "ember-data": "*"
 links:
   - title: "ember-cli/ember-cli issue 10611"
     url: https://github.com/ember-cli/ember-cli/issues/10611

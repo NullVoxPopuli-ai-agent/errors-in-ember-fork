@@ -20,33 +20,50 @@ export interface Project {
   listed?: Record<string, string>;
   /** Packages that can be there although the project does not list them. */
   possible: Set<string>;
-  /** Packages that this project would list, or that no blueprint brings along. */
-  known: Set<string>;
+  /** Packages that a blueprint would list if it had them. An app that starts from it can add others. */
+  known?: Set<string>;
 }
 
-/**
- * What every project uses, listed or not. The package.json of an addon in a monorepo
- * has no ember-source, because the app that tests the addon has it.
- */
-const always = ["ember-source", "node", "npm", "pnpm", "yarn"];
+/** Tools that a project uses without listing them. */
+const tools = [
+  "node",
+  "npm",
+  "pnpm",
+  "yarn",
+  "only-allow",
+  "ember-vite-codemod",
+  "@embroider/template-tag-codemod",
+];
 
-/** These only run in a build of ember-cli, also when an addon brings them along. */
-const needEmberCli = new Set([
-  "babel-plugin-debug-macros",
-  "babel-plugin-ember-modules-api-polyfill",
-  "babel-plugin-htmlbars-inline-precompile",
-  "broccoli",
-  "broccoli-plugin",
-  "ember-auto-import",
-  "ember-cli-babel",
-  "ember-cli-htmlbars",
-  "ember-cli-preprocess-registry",
-  "ember-cli-typescript",
-  "ember-cli-version-checker",
-  "testem",
-  "watch-detector",
-  "webpack",
-]);
+/**
+ * Packages that do the work of another one, which always brings them along.
+ * An app has their errors when it lists one of the packages on the right.
+ */
+const parts: Record<string, string[]> = {
+  "@babel/helper-create-class-features-plugin": ["@babel/core", "ember-cli-babel"],
+  "@babel/helpers": ["@babel/core", "ember-cli-babel"],
+  "@babel/parser": ["@babel/core", "ember-cli-babel"],
+  "@babel/preset-env": ["ember-cli-babel"],
+  "@babel/template": ["@babel/core", "ember-cli-babel"],
+  "@embroider/core": ["@embroider/compat", "@embroider/vite", "@embroider/webpack"],
+  "@embroider/shared-internals": ["@embroider/compat", "@embroider/core", "@embroider/vite"],
+  "@glimmer/tracking": ["ember-source"],
+  "babel-plugin-debug-macros": ["ember-cli-babel"],
+  "babel-plugin-ember-modules-api-polyfill": ["ember-cli-babel"],
+  "babel-plugin-htmlbars-inline-precompile": ["ember-cli-htmlbars"],
+  broccoli: ["ember-cli"],
+  "broccoli-bridge": ["ember-css-modules"],
+  "broccoli-plugin": ["ember-cli"],
+  "clean-css": ["ember-cli"],
+  "content-tag": ["ember-template-imports", "@embroider/core", "@embroider/vite"],
+  "ember-cli-preprocess-registry": ["ember-cli"],
+  fastboot: ["ember-cli-fastboot"],
+  rolldown: ["vite"],
+  rollup: ["vite"],
+  testem: ["ember-cli"],
+  "watch-detector": ["ember-cli"],
+  webpack: ["ember-auto-import", "@embroider/webpack"],
+};
 
 function rangeOf(version: string): string | undefined {
   // `workspace:^1.0.0`, `npm:other-name@^1.0.0`
@@ -73,7 +90,8 @@ export function projectFromBlueprint(blueprint: Blueprint, { lookedUp }: Bluepri
   return {
     name: `${blueprint.blueprint} ${blueprint.version}`,
     packages,
-    possible: new Set(always),
+    // The blueprint of an addon can leave ember-source to the app that tests it.
+    possible: new Set([...tools, "ember-source"]),
     known: new Set([...lookedUp, ...packages.keys()]),
   };
 }
@@ -88,10 +106,7 @@ function isDependencies(value: unknown): value is Record<string, string> {
 }
 
 /** Reads the text of a package.json. Throws an error with a message for the reader. */
-export function projectFromPackageJson(
-  text: string,
-  { blueprints, lookedUp }: Blueprints,
-): Project {
+export function projectFromPackageJson(text: string): Project {
   let data: unknown;
 
   try {
@@ -113,25 +128,42 @@ export function projectFromPackageJson(
     name: typeof fields["name"] === "string" ? fields["name"] : "package.json",
     packages,
     listed,
-    // A package.json does not show what its dependencies depend on.
     possible: new Set([
-      ...always,
-      ...blueprints
-        .flatMap((blueprint) => Object.keys(blueprint.indirect))
-        .filter((name) => packages.has("ember-cli") || !needEmberCli.has(name)),
-    ]),
-    known: new Set([
-      ...lookedUp,
-      ...blueprints.flatMap((blueprint) => Object.keys(blueprint.direct)),
+      ...tools,
+      ...Object.keys(parts).filter((name) => parts[name]?.some((owner) => packages.has(owner))),
     ]),
   };
 }
 
-/** Whether a project can print a message. When there is no way to tell, it can. */
-export function canPrint(project: Project, message: Pick<Message, "package" | "versions">) {
-  const ranges = project.packages.get(message.package);
+function rangesOf({ packages }: Project, name: string) {
+  const ranges = packages.get(name);
 
-  if (!ranges) return project.possible.has(message.package) || !project.known.has(message.package);
+  if (ranges) return ranges;
+
+  // The packages of ember-data and WarpDrive have the same versions, and an app can list any of them.
+  if (name === "ember-data" || name.startsWith("@ember-data/")) {
+    const family = [...packages].filter(([other]) =>
+      /^(ember-data$|@ember-data\/|@warp-drive\/)/.test(other),
+    );
+
+    if (family.length > 0) return family.flatMap(([, found]) => found);
+  }
+
+  return undefined;
+}
+
+/**
+ * Whether a project can print a message. A package.json that does not list a package can't have
+ * its errors. When there is no way to tell which version it has, it can.
+ */
+export function canPrint(project: Project, message: Pick<Message, "package" | "versions">) {
+  const ranges = rangesOf(project, message.package);
+
+  if (!ranges) {
+    if (project.possible.has(message.package)) return true;
+
+    return project.known !== undefined && !project.known.has(message.package);
+  }
 
   const { versions } = message;
 
@@ -145,12 +177,9 @@ export function canPrint(project: Project, message: Pick<Message, "package" | "v
 function hasAffected(project: Project, { packages, without }: Affected) {
   if (without.some((name) => project.packages.has(name))) return false;
 
-  return Object.entries(packages).every(([name, versions]) => {
-    // A package.json shows everything that an app installed by itself. A blueprint is only the start of an app.
-    if (project.listed && !project.packages.has(name)) return project.possible.has(name);
-
-    return canPrint(project, { package: name, versions });
-  });
+  return Object.entries(packages).every(([name, versions]) =>
+    canPrint(project, { package: name, versions }),
+  );
 }
 
 /** Whether a project can have an error, apart from its messages. When there is no way to tell, it can. */

@@ -40,6 +40,9 @@ fixes:
       -import { getOwner } from "@ember/owner";
       +import { getOwner } from "@ember/application";
       ```
+affects:
+  - packages:
+      "ember-source": "<4.10.0"
 conflicts:
   - packages:
       "@glimmer/component": ">=2.0.0"
