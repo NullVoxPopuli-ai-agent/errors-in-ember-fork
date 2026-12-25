@@ -69,6 +69,7 @@ fixes:
     steps: |
       Use a method with `@action` for each action. The field replaces the hash of the parent, and does not merge with it as `.extend({ actions: { ... } })` does.
 related:
+  - emberobject-create-misuse
   - action-did-not-exist
   - action-decorator-misuse
   - template-action-removed
