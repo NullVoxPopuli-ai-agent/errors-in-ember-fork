@@ -1,0 +1,94 @@
+---
+title: "A `.gjs` or `.gts` template uses something that is not imported"
+stage: build
+messages:
+  - text: "Attempted to resolve a component in a strict mode template, but that value was not in scope: ${expr}"
+    package: "ember-source"
+    versions: ">=3.25.0 <5.6.0"
+  - text: "Attempted to resolve a modifier in a strict mode template, but it was not in scope: ${name}"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "Attempted to resolve a ${type} in a strict mode template, but that value was not in scope: ${expr}"
+    package: "ember-source"
+    versions: ">=3.25.0 <5.6.0 || >=5.9.0"
+  - text: "Attempted to resolve a value in a strict mode template, but that value was not in scope: ${freeName}"
+    package: "ember-source"
+    versions: ">=3.25.0 <5.9.0"
+  - text: "Attempted to resolve a component in a strict mode template, but that value was not in scope: {unknown variable}"
+    package: "ember-source"
+    versions: ">=5.6.0"
+  - text: "Attempted to resolve a ${type} in a strict mode template, but that value was not in scope: {unknown variable}"
+    package: "ember-source"
+    versions: ">=5.6.0"
+  - text: "Attempted to invoke a component that was not in scope in a strict mode template, `<${variable}>`. If you wanted to create an element with that name, convert it to lowercase - `<${toLowerCase}>`"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "You attempted to invoke a path (`${path}`) but ${head} was not in scope"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "You attempted to invoke a path (`{{#${path}}}`) but ${head} was not in scope"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "You attempted to invoke a path (`{{#${path}}}`) as a modifier, but ${head} was not in scope. Try adding `this` to the beginning of the path"
+    package: "ember-source"
+    versions: ">=3.25.0 <5.9.0"
+  - text: "You attempted to invoke a path (`<${path}>`) but ${head} was not in scope"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "You attempted to render a path (`{{${path}}}`), but ${head} was not in scope"
+    package: "ember-source"
+    versions: ">=5.9.0"
+  - text: "You attempted to invoke a path (`{{${path}}}`) as a modifier, but ${head} was not in scope"
+    package: "ember-source"
+    versions: ">=5.9.0"
+  - text: |-
+      You attempted to pass a path as argument (`${argName}={{${path}}}`) but ${head} was not in scope. Try:
+      * `${argName}={{this.${path}}}` if this is meant to be a property lookup, or
+      * `${argName}={{(${path})}}` if this is meant to invoke the resolved helper, or
+      * `${argName}={{helper "${path}"}}` if this is meant to pass the resolved helper by value
+    package: "ember-source"
+    versions: ">=5.9.0"
+  - text: "You used ${variable}.${tail} as a tag name, but ${variable} is not in scope"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "(${readableType}) cannot resolve string values in strict mode templates"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: "(${readableType}) cannot resolve string values, you must pass a ${readableType} definition directly"
+    package: "ember-source"
+    versions: ">=3.25.0"
+  - text: 'could not find import for path "${original}" in ${relativePath}'
+    package: "ember-template-imports"
+    versions: ">=0.1.0 <0.2.14"
+  - text: "could not find import for element ${tag} in ${relativePath}"
+    package: "ember-template-imports"
+    versions: ">=0.1.0 <1.0.0"
+  - text: "could not find helper: ${helper}"
+    package: "ember-template-imports"
+    versions: ">=0.1.0 <1.0.0"
+  - text: "is not imported"
+    package: "ember-template-imports"
+    versions: ">=0.1.0 <1.0.0"
+    note: "A warning."
+  - text: "modifier ${original} is not imported"
+    package: "ember-template-imports"
+    versions: ">=0.1.0 <1.0.0"
+fixes:
+  - kind: change-code
+    steps: |
+      Import the name. The common ones:
+
+      | Name | Import from |
+      | --- | --- |
+      | `on` | `@ember/modifier` |
+      | `fn`, `hash`, `array`, `concat`, `get`, `uniqueId` | `@ember/helper` |
+      | `LinkTo` | `@ember/routing` |
+      | `Input`, `Textarea` | `@ember/component` |
+      | `pageTitle` | `ember-page-title` |
+
+      For a property of the class, write `this.name`. For an argument, write `@name`.
+
+      ember-source 7 has several of these built in, so check the release notes before you add an import that you may not need.
+---
+
+In a `<template>` tag, every name comes from JavaScript. Nothing is looked up in `app/components` or `app/helpers`.

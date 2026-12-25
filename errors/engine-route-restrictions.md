@@ -1,0 +1,26 @@
+---
+title: "Code in an engine does something that only an app can do"
+stage: runtime
+messages:
+  - text: "Programmatic transitions by URL cannot be used within an Engine. Please use the route name instead."
+    package: "ember-source"
+    versions: ">=2.11.0"
+  - text: "Defining a custom serialize method on an Engine route is not supported."
+    package: "ember-source"
+    versions: ">=2.11.0"
+  - text: "Defining a route serializer on route '${name}' outside an Engine is not allowed."
+    package: "ember-source"
+    versions: ">=2.11.0"
+fixes:
+  - kind: change-code
+    steps: |
+      Use route names in an engine. Put `serialize` in the engine's `routes.js`:
+
+      ```js
+      this.route("post", { path: "/:slug", serialize: (post) => ({ slug: post.slug }) });
+      ```
+
+      In an app, `serialize` stays on the route.
+---
+
+An engine's routes load later than the app, so the router can't ask them for a URL before that.
