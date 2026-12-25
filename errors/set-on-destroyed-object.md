@@ -51,23 +51,48 @@ messages:
     versions: ">=3.23.0"
 fixes:
   - kind: change-code
-    when: "It happens in the app"
+    when: "A test ends while async code still runs"
     steps: |
-      Stop the work when the object goes away. An `ember-concurrency` task does that by itself. By hand:
+      Wait for the async work before the test ends:
 
-      ```js
-      import { isDestroyed, isDestroying } from "@ember/destroyable";
-
-      const user = await fetchUser();
-      if (isDestroying(this) || isDestroyed(this)) return;
-      this.user = user;
+      ```diff
+       test("saves the user", async function (assert) {
+         await render(<template><SaveButton /></template>);
+         document.querySelector("button").click();
+      +  await settled();
+       });
       ```
 
-      For a timer or a listener, use `registerDestructor(this, () => clearInterval(id))`.
+      `settled` comes from `@ember/test-helpers`. `await click(...)`, `await render(...)` and `await visit(...)` already call it.
+
+      `settled()` only waits for work that it knows about. It does not see a plain promise or `await`, so wrap that in the app code:
+
+      ```js
+      import { waitForPromise } from "@ember/test-waiters";
+
+      const user = await waitForPromise(fetchUser());
+      ```
   - kind: change-code
-    when: "It happens in a test"
+    when: "Async code uses the container after an `await`"
     steps: |
-      The test ended while something still ran. Await every `click`, `visit` and `render`, and wrap your own async functions in `waitFor` from `@ember/test-waiters`, so that `settled()` knows about them.
+      After every `await`, check that the object still exists before you use a service, the owner or anything else from the container:
+
+      ```js
+      import { isDestroying } from "@ember/destroyable";
+
+      const user = await fetchUser();
+      if (isDestroying(this)) return;
+      this.session.user = user;
+      ```
+
+      `isDestroying` stays `true` after the object is destroyed, so one check is enough. An `ember-concurrency` task stops by itself, and needs no check.
+
+      For a timer or a listener, use `registerDestructor(this, () => clearInterval(id))`.
+related:
+  - application-already-destroyed
+  - ember-data-store-destroyed
 ---
 
-A component was removed, or a test ended, while a request or a timer was still running. When that finished, it changed an object that no longer exists.
+A component was removed, or a test ended, while a request or a timer was still running. When that finished, the code changed an object that no longer exists, or asked its owner for a service.
+
+An injected service is looked up when the code first reads it. So `this.router` after an `await` can throw `Cannot call .lookup(...)`, even though it looks like a normal property. In a test, the error can show up in a later test, which did nothing wrong.
