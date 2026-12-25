@@ -19,6 +19,33 @@ fixes:
       ```
 
       An addon without `.gts` files can use `addon.declarations("declarations", "tsc --declaration")`.
+reproductions:
+  - packages:
+      "@embroider/addon-dev": "8.3.0"
+    project: |
+      mkdir work
+      cd work
+    files:
+      package.json: |
+        {
+          "name": "my-addon",
+          "version": "1.0.0",
+          "type": "module"
+        }
+      src/index.js: |
+        export const cart = 1;
+      rollup.config.mjs: |
+        import { Addon } from '@embroider/addon-dev/rollup';
+
+        const addon = new Addon({ srcDir: 'src', destDir: 'dist' });
+
+        export default {
+          output: addon.output(),
+          plugins: [addon.publicEntrypoints(['index.js']), addon.declarations('declarations')],
+        };
+    run: |
+      npm install @embroider/addon-dev@8.3.0 rollup@4
+      npx rollup --config
 ---
 
 Plain `tsc` can't read `<template>` tags, so the plugin calls Glint.

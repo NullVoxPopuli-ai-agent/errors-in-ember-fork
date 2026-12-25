@@ -8,6 +8,10 @@ messages:
   - text: '"renderComponent" is not exported by "${file}"'
     package: "vite"
     note: "The file is `@ember/renderer` in ember-source."
+  - text: "(0 , _renderer.renderComponent) is not a function"
+    package: "ember-source"
+    versions: "<6.8.0"
+    note: "The text of the browser, in a classic build. The module exists, but not this name."
 fixes:
   - kind: upgrade-addon
     package: "ember-source"
@@ -25,6 +29,25 @@ fixes:
         renderComponent = importSync("@ember/renderer").renderComponent;
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import { renderComponent } from '@ember/renderer';
+
+        export function initialize() {
+          return renderComponent({}, { into: document.body });
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 `renderComponent` renders a component into any element, without a route. It came with ember-source 6.8. The module `@ember/renderer` is older, so in some versions only the name is missing.

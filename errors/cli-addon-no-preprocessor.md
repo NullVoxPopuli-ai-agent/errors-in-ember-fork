@@ -31,6 +31,35 @@ fixes:
     when: "The addon is from npm"
     steps: |
       If the newest version has the same mistake, look for an addon that is still maintained.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "version": "1.0.0",
+          "keywords": [
+            "ember-addon"
+          ]
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'my-addon',
+        };
+      lib/my-addon/addon/index.js: |
+        export default 1;
+    run: |
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      npx ember build --environment=development
 ---
 
 A v1 addon ships its source, and the app compiles it with the addon's own `dependencies`.

@@ -33,6 +33,29 @@ fixes:
       ```
 
       Use `insertStylesAt` for styles.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-auto-import: "2.13.2"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-auto-import=2.13.2
+      npm install --legacy-peer-deps
+    files:
+      ember-cli-build.js: |
+        'use strict';
+
+        const EmberApp = require('ember-cli/lib/broccoli/ember-app');
+
+        module.exports = function (defaults) {
+          const app = new EmberApp(defaults, {
+            autoImport: { insertScriptsAt: 'auto-import-scripts' },
+          });
+
+          return app.toTree();
+        };
+    run: npx ember build --environment=development
 ---
 
 `ember-auto-import` adds its own files to the page, next to `vendor.js` and the app's script.

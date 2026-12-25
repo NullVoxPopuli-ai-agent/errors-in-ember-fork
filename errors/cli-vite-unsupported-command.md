@@ -42,6 +42,14 @@ fixes:
       | `ember test --server` | `npm start`, and open `/tests` |
       | `ember test --output-path` | `npx vite build --mode development`, then `ember test --path dist` |
       | `ember new --embroider` | `ember new` |
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git
+      cd my-app
+    run: npx ember serve
 ---
 
 In these projects, Vite serves and builds the app. ember-cli only runs generators and tests.

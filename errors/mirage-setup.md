@@ -45,6 +45,37 @@ fixes:
     replacement: "ember-mirage"
     steps: |
       `ember-mirage` is a v2 addon that only connects `miragejs` to tests. You keep the server in your own file.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli-mirage: "3.0.4"
+      miragejs: "0.1.48"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli-mirage=3.0.4 devDependencies.miragejs=0.1.48
+      npm install --legacy-peer-deps
+    files:
+      tests/unit/cart-test.js: |
+        import { module, test } from 'qunit';
+        import { setupTest } from 'ember-qunit';
+        import { setupMirage } from 'ember-cli-mirage/test-support';
+
+        module('Unit | cart', function (hooks) {
+          setupMirage(hooks);
+
+          test('loads', function (assert) {
+            assert.ok(this.server);
+          });
+        });
+      mirage/config.js: |
+        import { createServer } from 'miragejs';
+
+        export default function (config) {
+          return createServer({ ...config, routes() {} });
+        }
+    run: npx ember serve
+    result: Open `/tests`, and look at the failed test.
 ---
 
 `ember-cli-mirage` 3 no longer builds the server for you.

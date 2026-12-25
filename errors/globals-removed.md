@@ -33,6 +33,25 @@ fixes:
       ```
 
       Use `console` in place of `Ember.Logger`, and `window.EmberENV` in place of `window.ENV`.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        import Ember from 'ember';
+
+        export function initialize() {
+          Ember.Logger.log('Started');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: ember-globals-resolver"
     url: https://deprecations.emberjs.com/id/ember-globals-resolver

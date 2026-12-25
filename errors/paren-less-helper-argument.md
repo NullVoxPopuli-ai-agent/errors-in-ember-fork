@@ -27,6 +27,25 @@ fixes:
       ```
 
       `{{(now)}}` calls the helper and passes the result. `{{helper "now"}}` passes the helper itself. For a property, write `{{this.now}}`.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Panel @time={{now}} />
+      app/helpers/now.js: |
+        import { helper } from '@ember/component/helper';
+
+        export default helper(() => 'now');
+      app/components/panel.hbs: |
+        {{@time}}
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/argument-less-helper-paren-less-invocation

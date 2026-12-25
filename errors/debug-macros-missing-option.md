@@ -19,6 +19,25 @@ fixes:
         until: "3.0.0",
       });
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      babel-plugin-debug-macros: "2.0.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 babel-plugin-debug-macros@2.0.1
+    files:
+      app/run.js: |
+        import { deprecate } from "@ember/debug";
+
+        deprecate("Use the new cart", false, { until: "1.0.0" });
+      app/templates/application.gjs: |
+        import "../run";
+
+        <template>Loaded</template>
+    run: NODE_ENV=production pnpm build
 related:
   - deprecate-call-missing-options
 ---

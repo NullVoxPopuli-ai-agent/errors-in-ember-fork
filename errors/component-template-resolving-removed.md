@@ -31,6 +31,25 @@ fixes:
     when: "The component sets `layout` or is in an addon"
     steps: |
       Delete the `layout` import and move the template next to the class. For an addon that still does this, upgrade to its v2 release or replace it.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Panel />
+      app/components/panel.js: |
+        import Component from '@ember/component';
+
+        export default class Panel extends Component {}
+      app/templates/components/panel.hbs: |
+        Panel
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/component-template-resolving

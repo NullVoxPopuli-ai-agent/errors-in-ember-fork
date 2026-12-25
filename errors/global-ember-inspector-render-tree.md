@@ -13,3 +13,5 @@ fixes:
 ---
 
 Ember records the component tree only in development, or when the inspector was open at boot.
+
+In a development build, Ember always records the tree, so an app does not normally see this. Production builds leave the check out.

@@ -57,6 +57,30 @@ fixes:
       ```
 
       Instead of overriding `ajax`, override `urlForRequest`-style hooks such as `urlForFindRecord`, or the `headers` getter.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+      ember-data: "3.0.4"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2 devDependencies.ember-data=3.0.4
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import DS from 'ember-data';
+
+        export default DS.Model.extend({});
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+
+        export default Route.extend({
+          model() {
+            return this.store.lookupAdapter('user').toString();
+          }
+        });
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 These are from ember-data 2 and 3. All of them are gone in version 4 or earlier.

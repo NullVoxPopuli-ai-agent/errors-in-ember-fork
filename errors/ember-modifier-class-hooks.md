@@ -55,6 +55,28 @@ fixes:
     version: "^3.2.7"
     steps: |
       Version 3.2.7 supports both. It stops working with newer versions of Ember, so upgrade the addon when you can.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      ember-modifier: "3.2.7"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.ember-modifier=3.2.7
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <input {{focus}} />
+      app/modifiers/focus.js: |
+        import Modifier from 'ember-modifier';
+
+        export default class FocusModifier extends Modifier {
+          didInstall() {
+            this.element.focus();
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 In version 4, a modifier without `modify` does nothing, and gives no error.

@@ -32,6 +32,28 @@ fixes:
     when: "The file is right"
     steps: |
       Look for a circular import. If two files import each other, one of them sees `undefined` while it loads. Move the shared part to a third file.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/services/cart.js: |
+        export default {};
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { service } from "@ember/service";
+
+        export default class Application extends Component {
+          @service cart;
+
+          <template>{{this.cart.total}}</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - resolver-export-default-missing
 ---

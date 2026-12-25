@@ -40,6 +40,18 @@ fixes:
       ```
 
       For a tag name that changes, use the `(element)` helper: `{{#let (element @tag) as |Tag|}}<Tag />{{/let}}`. It is built in from ember-source 7.1 on, and `ember-element-helper` has it for older versions.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template><div {{#if @wide}}class="wide"{{/if}}></div></template>
+    run: pnpm build
 ---
 
 Glimmer builds real elements and not strings, so a block can't produce half of a tag.

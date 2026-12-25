@@ -37,6 +37,16 @@ fixes:
       ```
 
       `lsof -i :4200` shows who has the port. A port below 1024 needs special rights.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    run: 'node -e "require(''http'').createServer().listen(4201)" & sleep 1; npx ember serve --port 4201'
 ---
 
 Often an `ember serve` from another terminal is still running.

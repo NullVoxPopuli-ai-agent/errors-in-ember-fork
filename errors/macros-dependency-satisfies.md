@@ -41,6 +41,15 @@ messages:
   - text: "macroFailBuild requires at least one argument"
     package: "@embroider/macros"
     versions: ">=0.3.5"
+  - text: "dependencySatisfies takes exactly two arguments, you passed ${count}"
+    package: "@embroider/macros"
+    versions: ">=0.20.0"
+  - text: "macroCondition can only be used as the predicate of an if statement, ternary expression, or && / || logical expression"
+    package: "@embroider/macros"
+    versions: ">=1.20.7"
+  - text: "macroCondition can only be used as the predicate of an if statement or ternary expression"
+    package: "@embroider/macros"
+    versions: "<1.20.7"
 fixes:
   - kind: change-code
     steps: |
@@ -55,6 +64,45 @@ fixes:
       ```
 
       `macroCondition` takes only other macros, and no variable or function of your own.
+reproductions:
+  - title: "dependencySatisfies takes exactly two arguments, you passed ${count}"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/macros": "1.21.4"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 @embroider/macros@1.21.4
+    files:
+      app/templates/application.gjs: |
+        import { dependencySatisfies, macroCondition } from '@embroider/macros';
+
+        export const modern = macroCondition(dependencySatisfies('ember-source')) ? 1 : 0;
+
+        <template>Loaded</template>
+    run: pnpm dev
+    result: Open the page, and look at the terminal.
+  - title: "macroCondition can only be used as the predicate of an if statement, ternary expression,…"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/macros": "1.21.4"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 @embroider/macros@1.21.4
+    files:
+      app/templates/application.gjs: |
+        import { dependencySatisfies, macroCondition } from '@embroider/macros';
+
+        export const modern = macroCondition(dependencySatisfies('ember-source', '>=6.0.0'));
+
+        <template>Loaded</template>
+    run: pnpm dev
+    result: Open the page, and look at the terminal.
 ---
 
 Macros run while the app builds. At that time, the value of a variable is not known.
+
+The messages that start with `macro`, such as `macroDependencySatisfies`, come from templates. The others come from JavaScript.

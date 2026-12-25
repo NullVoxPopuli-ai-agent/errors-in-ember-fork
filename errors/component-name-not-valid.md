@@ -43,6 +43,18 @@ fixes:
       ```
 
       `<Ui.Button />` only works when `Ui` is a block param or an import.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template><div {{"show"}}></div></template>
+    run: pnpm build
 ---
 
 Angle bracket names follow the file path, with a capital letter for each part.

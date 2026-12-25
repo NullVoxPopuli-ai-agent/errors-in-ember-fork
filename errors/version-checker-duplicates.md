@@ -21,6 +21,22 @@ fixes:
   - kind: change-config
     steps: |
       Use the package from the message, then install again. `pnpm why <the-package>` shows who brings the other version.
+reproductions:
+  - packages:
+      ember-cli-version-checker: "5.1.2"
+    project: |
+      mkdir work
+      cd work
+    files:
+      package.json: |
+        { "name": "repro" }
+      check.js: |
+        const VersionChecker = require('ember-cli-version-checker');
+
+        VersionChecker.forProject({}).check({ 'ember-source': '*' });
+    run: |
+      npm install ember-cli-version-checker@5.1.2
+      node check.js
 ---
 
 Some packages keep state that all of the app must share. An addon can ask `ember-cli-version-checker` to make sure of that.

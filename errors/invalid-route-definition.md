@@ -32,6 +32,29 @@ fixes:
       ```
 
       If a segment and a query param have the same name, rename one.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/router.js: |
+        import EmberRouter from "@embroider/router";
+        import config from "#config";
+
+        export default class Router extends EmberRouter {
+          location = config.locationType;
+          rootURL = config.rootURL;
+        }
+
+        Router.map(function () {
+          this.route("blog:post");
+        });
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Route names become file names and lookup keys, so some names are taken or not allowed.

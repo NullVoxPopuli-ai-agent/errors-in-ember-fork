@@ -35,6 +35,39 @@ fixes:
     when: "An addon does this"
     steps: |
       The addon was last changed before 2015. Replace it.
+reproductions:
+  - title: "(intermediate value).property is not a function"
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        export const name = function () {}.property("first");
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+  - title: "Function prototype extensions have been deprecated, please migrate from…"
+    packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/instance-initializers/run.js: |
+        export function initialize() {
+          return function () {}.property('first');
+        }
+
+        export default { initialize };
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide: function-prototype-extensions-property"
     url: https://deprecations.emberjs.com/id/function-prototype-extensions-property

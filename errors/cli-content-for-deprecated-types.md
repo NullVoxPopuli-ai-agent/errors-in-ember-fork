@@ -15,6 +15,33 @@ fixes:
     when: "The addon is yours"
     steps: |
       Export a function from the addon, and let the app call it in `app/app.js` or `app/config/environment.js`.
+reproductions:
+  - packages:
+      ember-source: "6.7.0"
+      ember-cli: "7.5.0"
+    project: |
+      pnpm dlx ember-cli@6.7.2 new my-app --blueprint @ember-tooling/classic-build-app-blueprint --pnpm --skip-git
+      cd my-app
+      pnpm add -D ember-cli@7.5.0
+    files:
+      lib/my-addon/package.json: |
+        {
+          "name": "my-addon",
+          "keywords": ["ember-addon"]
+        }
+      lib/my-addon/index.js: |
+        'use strict';
+
+        module.exports = {
+          name: 'my-addon',
+
+          contentFor(type) {
+            return type === 'app-prefix' ? '// my-addon' : '';
+          },
+        };
+    run: |
+      npm pkg set "ember-addon.paths[]=lib/my-addon"
+      npx ember build --environment=development
 related:
   - classic-addon-content-for
 ---

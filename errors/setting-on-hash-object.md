@@ -18,6 +18,29 @@ fixes:
       ```
 
       Before ember-source 6.8, use `TrackedObject` from `tracked-built-ins`.
+reproductions:
+  - packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Panel @person={{hash name="Ada"}} />
+      app/components/panel.js: |
+        import Component from '@glimmer/component';
+
+        export default class Panel extends Component {
+          rename = () => {
+            this.args.person.name = 'Grace';
+          };
+        }
+      app/components/panel.hbs: |
+        <button type="button" {{on "click" this.rename}}>{{@person.name}}</button>
+    run: npx ember serve
+    result: Click the button, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/setting-on-hash

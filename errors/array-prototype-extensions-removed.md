@@ -46,6 +46,21 @@ fixes:
     url: "https://github.com/NullVoxPopuli/legacy-prototype-extensions"
     steps: |
       This brings the methods back on native arrays, so that you can upgrade first and change the calls later. Its README has the setup.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        export const names = [{ name: "Ada" }].mapBy("name");
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - ember-array-a-deprecated
 links:

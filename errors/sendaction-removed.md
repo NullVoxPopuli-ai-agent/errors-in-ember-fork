@@ -44,6 +44,50 @@ fixes:
       -this.sendAction("onSave", user);
       +this.args.onSave?.(user);
       ```
+reproductions:
+  - title: "this.sendAction is not a function"
+    packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@ember/component";
+
+        class Panel extends Component {
+          didInsertElement() {
+            this.sendAction("save");
+          }
+        }
+
+        <template><Panel /></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
+  - title: 'You called ${object}.sendAction("${action}") but Component#sendAction is deprecated.…'
+    packages:
+      ember-source: "3.28.12"
+    project: |
+      npx ember-cli@3.28.6 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=3.28.12
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <Panel />
+      app/components/panel.js: |
+        import Component from '@ember/component';
+
+        export default Component.extend({
+          didInsertElement() {
+            this._super(...arguments);
+            this.sendAction('onReady');
+          },
+        });
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/ember-component-send-action

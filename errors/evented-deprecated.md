@@ -58,6 +58,26 @@ fixes:
       ```
 
       `player.on("started", fn)` becomes `player.addEventListener("started", fn)`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import EmberObject from "@ember/object";
+        import Evented from "@ember/object/evented";
+
+        const Bus = EmberObject.extend(Evented);
+
+        Bus.create();
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/deprecated-evented

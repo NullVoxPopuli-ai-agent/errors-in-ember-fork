@@ -34,6 +34,25 @@ fixes:
     when: "The template is in an addon"
     steps: |
       Upgrade or replace the addon. Every addon that still uses `action` needs a release from after ember-source 6.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      app/templates/application.hbs: |
+        <button type="button" {{action "save"}}>Save</button>
+      app/controllers/application.js: |
+        import Controller from '@ember/controller';
+
+        export default class ApplicationController extends Controller {
+          actions = { save() {} };
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/template-action

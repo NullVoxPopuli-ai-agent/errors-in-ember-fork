@@ -91,6 +91,21 @@ fixes:
     when: "The message names an addon"
     steps: |
       The addon uses a part of ember-cli that is gone or going.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+      ember-cli: "3.0.4"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2 devDependencies.ember-cli=3.0.4
+      npm install --legacy-peer-deps
+    files:
+      .ember-cli: |
+        {
+          "usePods": true
+        }
+    run: npx ember generate component cart-item --pod
 links:
   - title: "Deprecation guide"
     url: https://deprecations.emberjs.com/id/travis-ci-support

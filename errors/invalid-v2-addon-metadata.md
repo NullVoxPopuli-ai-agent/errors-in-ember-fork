@@ -57,6 +57,37 @@ fixes:
     when: "It is from npm"
     steps: |
       The published package is broken. Try the newest version, or the one before it.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      "@embroider/addon-shim": "1.11.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      lib/v2/package.json: |
+        {
+          "name": "v2",
+          "version": "1.0.0",
+          "main": "addon-main.js",
+          "keywords": [
+            "ember-addon"
+          ],
+          "dependencies": {
+            "@embroider/addon-shim": "1.10.0"
+          }
+        }
+      lib/v2/addon-main.js: |
+        'use strict';
+
+        const { addonV1Shim } = require('@embroider/addon-shim');
+
+        module.exports = addonV1Shim(__dirname);
+    run: |
+      npm install --legacy-peer-deps ./lib/v2
+      npx ember build --environment=development
 ---
 
 Ember reads these fields to find the files that an addon adds to the app.

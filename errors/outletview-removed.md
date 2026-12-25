@@ -20,6 +20,29 @@ fixes:
     when: "It happens in the app"
     steps: |
       Use `renderComponent` from `@ember/renderer`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { getOwner } from "@ember/owner";
+
+        export default class Application extends Component {
+          constructor() {
+            super(...arguments);
+            getOwner(this).factoryFor("view:-outlet").create();
+          }
+
+          <template>Loaded</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 links:
   - title: "RFC 1099, renderComponent"
     url: https://github.com/emberjs/rfcs/blob/master/text/1099-renderComponent.md

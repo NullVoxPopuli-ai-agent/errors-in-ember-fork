@@ -38,6 +38,28 @@ fixes:
     url: "https://github.com/ember-polyfills/ember-cached-decorator-polyfill"
     steps: |
       `cached` is built in from 4.1 on.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { cached } from "@glimmer/tracking";
+
+        export class Cart {
+          @cached()
+          get total() {
+            return 0;
+          }
+        }
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `@cached` keeps the result of a getter until the tracked state that it read changes. Nothing else can be cached this way.

@@ -41,6 +41,29 @@ fixes:
       ```js
       upload = task({ enqueue: true, maxConcurrency: 3 }, async (file) => {});
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      ember-concurrency: "5.3.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 ember-concurrency@5.3.1
+      sed -i 's|plugins: \[\[|plugins: ["ember-concurrency/async-arrow-task-transform", [|' babel.config.js
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { task } from "ember-concurrency";
+        import { on } from "@ember/modifier";
+
+        export default class Application extends Component {
+          run = task({ drop: true, restartable: true }, async () => {});
+
+          <template><button type="button" {{on "click" this.run.perform}}>Run</button></template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Each of the four says what happens to a second call while the first one runs, so only one can apply.

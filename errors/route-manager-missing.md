@@ -17,6 +17,19 @@ fixes:
   - kind: change-code
     steps: |
       Extend `Route` from `@ember/routing/route`. If you use your own base class, call `setRouteManager` for it. In a component under such a route, render `{{outlet}}` in the route's template, or pass `@outlet={{@outlet}}`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/routes/application.js: |
+        export default class ApplicationRoute {}
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 From ember-source 7.5 on, Ember asks a manager how to run each route, in the same way as it does for components.

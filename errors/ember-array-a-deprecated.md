@@ -40,6 +40,23 @@ fixes:
     url: "https://github.com/NullVoxPopuli/ember-undeprecate-ember-a"
     steps: |
       A Babel plugin moves the import to a copy of `A()` that does not use deprecated APIs. It needs ember-source 5.12 or newer. Add `ember-undeprecate-ember-a/babel-plugin` to each package that imports `A`. A plugin in the app does not change an addon.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { A } from "@ember/array";
+
+        export const names = A(["Ada"]);
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - array-prototype-extensions-removed
 ---

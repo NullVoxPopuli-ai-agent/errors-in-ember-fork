@@ -34,6 +34,31 @@ fixes:
       ```
 
       Then get it with `FastBoot.require("node-fetch")`. Built-in modules such as `crypto` have to be in the list too.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli-fastboot: "4.1.5"
+      fastboot: "4.1.5"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli-fastboot=4.1.5
+      npm install --legacy-peer-deps
+    files:
+      app/controllers/application.js: |
+        import Controller from '@ember/controller';
+
+        export default class ApplicationController extends Controller {
+          get host() {
+            return typeof FastBoot === 'undefined'
+              ? ''
+              : FastBoot.require('os').hostname();
+          }
+        }
+      app/templates/application.hbs: |
+        {{this.host}}
+    run: npx ember serve
+    result: Open the page, and look at the terminal.
 awaiting:
   - release: "FastBoot 7, a rewrite that renders with a DOM"
     checked: "2026-12-25"

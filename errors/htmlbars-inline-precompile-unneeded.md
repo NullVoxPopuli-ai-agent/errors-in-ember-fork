@@ -19,6 +19,19 @@ fixes:
       ```
 
       If an addon brings it in, upgrade the addon.
+reproductions:
+  - packages:
+      ember-source: "4.12.4"
+      ember-cli-htmlbars: "6.3.0"
+      ember-cli-htmlbars-inline-precompile: "3.0.2"
+    project: |
+      npx ember-cli@4.12.3 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=4.12.4 devDependencies.ember-cli-htmlbars=6.3.0
+      npm install --legacy-peer-deps
+    run: |
+      npm install --legacy-peer-deps ember-cli-htmlbars-inline-precompile@3.0.2
+      npx ember build --environment=development
 ---
 
 `ember-cli-htmlbars` compiles `hbs` tags by itself since version 4.

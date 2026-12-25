@@ -72,6 +72,25 @@ fixes:
       ```
 
       Then run `ember try:one ember-lts-6.4`. Newer addons use `@embroider/try` instead, which works without ember-cli.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-try: "4.0.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-try=4.0.0
+      npm install --legacy-peer-deps
+    files:
+      config/ember-try.js: |
+        'use strict';
+
+        module.exports = async function () {
+          return {
+            scenarios: [{ name: 'default', npm: {} }],
+          };
+        };
+    run: "npx ember try:one"
 ---
 
 `ember-try` installs other versions of a dependency, and runs the tests with each.

@@ -22,6 +22,25 @@ fixes:
     when: "Tests are missing"
     steps: |
       Check that `tests/test-helper.js` calls `start()`, and that test files end in `-test`.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      tests/unit/cart-test.js: |
+        import { module, test } from 'qunit';
+
+        module('Unit | cart', function () {
+          test('total', function (assert) {
+            assert.strictEqual(1, 2);
+          });
+        });
+    run: npx ember test
 ---
 
 Testem starts the browser and counts the results. ember-cli passes on that something went wrong, but not what.

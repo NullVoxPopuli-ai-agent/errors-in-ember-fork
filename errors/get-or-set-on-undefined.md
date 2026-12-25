@@ -56,6 +56,25 @@ fixes:
       -get(this.args.user, "name")
       +this.args.user?.name
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import { get } from "@ember/object";
+
+        let person;
+
+        get(person, "name");
+
+        <template><p>Loaded</p></template>
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 Ember's `get` and `set` need an object. Often the object comes from a request that has not finished, or from an argument that was not passed.

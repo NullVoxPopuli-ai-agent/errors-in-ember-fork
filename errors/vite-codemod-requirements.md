@@ -50,6 +50,16 @@ fixes:
     when: "The message is about `modulePrefix`"
     steps: |
       Make `name` in `package.json` the same as `modulePrefix` in `config/environment.js`.
+reproductions:
+  - packages:
+      ember-source: "2.18.2"
+      ember-vite-codemod: "0.17.0"
+    project: |
+      npx ember-cli@3.0.4 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=2.18.2
+      npm install --legacy-peer-deps
+    run: npx -y ember-vite-codemod@0.17.0 --skip-git
 ---
 
 The codemod checks for what is known to fail with Vite, so that you find it in a build that still works.

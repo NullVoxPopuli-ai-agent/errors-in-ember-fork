@@ -29,6 +29,13 @@ fixes:
       Go to the folder with the app's `package.json`. `ember-cli` must be in its `devDependencies`. Run `ember new` and `ember addon` outside of a project.
 
       "The specified command is invalid" also appears when the addon that adds the command, such as `ember-exam` or `ember-try`, is not installed.
+reproductions:
+  - packages:
+      ember-cli: "7.5.0"
+    project: |
+      mkdir work
+      cd work
+    run: npx -y ember-cli@7.5.0 serve
 ---
 
 ember-cli finds its project by looking for a `package.json` that lists `ember-cli`.

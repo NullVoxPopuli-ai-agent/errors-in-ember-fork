@@ -48,6 +48,29 @@ fixes:
         using: [{ transformation: "amd", as: "old-lib" }],
       });
       ```
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-cli=5.12.0
+      npm install --legacy-peer-deps
+    files:
+      ember-cli-build.js: |
+        'use strict';
+
+        const EmberApp = require('ember-cli/lib/broccoli/ember-app');
+
+        module.exports = function (defaults) {
+          const app = new EmberApp(defaults, {});
+
+          app.import('vendor/*.js');
+
+          return app.toTree();
+        };
+    run: npx ember build --environment=development
 ---
 
 `app.import` adds a file to `vendor.js`. It is older than npm support in Ember, and most uses of it are not needed anymore.

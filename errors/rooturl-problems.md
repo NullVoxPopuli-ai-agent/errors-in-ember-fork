@@ -33,6 +33,23 @@ fixes:
       ```
 
       `router.urlFor` and `router.recognize` give and take URLs that include `rootURL`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/config.js: |
+        export default {
+          rootURL: "/app",
+          locationType: "none",
+          APP: {},
+        };
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 ---
 
 `rootURL` is the folder that the app is served from. It needs a slash at both ends. `baseURL` was its old name.

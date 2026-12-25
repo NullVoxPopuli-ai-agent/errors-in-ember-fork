@@ -73,6 +73,37 @@ fixes:
       ```
 
       If the server sends something else, change it in `normalize` of the serializer. A relationship with only a link needs `async: true`.
+reproductions:
+  - packages:
+      ember-source: "5.12.0"
+      ember-data: "5.3.13"
+    project: |
+      npx ember-cli@5.12.0 new my-app --skip-git --skip-npm
+      cd my-app
+      npm pkg set devDependencies.ember-source=5.12.0 devDependencies.ember-data=5.3.13
+      npm install --legacy-peer-deps
+    files:
+      app/models/user.js: |
+        import Model, { belongsTo } from '@ember-data/model';
+
+        export default class UserModel extends Model {
+          @belongsTo('user', { async: false, inverse: null }) boss;
+        }
+      app/routes/application.js: |
+        import Route from '@ember/routing/route';
+        import { service } from '@ember/service';
+
+        export default class ApplicationRoute extends Route {
+          @service store;
+
+          model() {
+            return this.store.push({
+              data: { id: '1', type: 'user', relationships: { boss: { data: [] } } },
+            });
+          }
+        }
+    run: npx ember serve
+    result: Open the page, and look at the browser console.
 ---
 
 ember-data checks the payload against the model. It does not repair it, because it could not know which of the two is right.

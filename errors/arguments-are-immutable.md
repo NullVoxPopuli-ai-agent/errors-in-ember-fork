@@ -23,6 +23,30 @@ fixes:
         this.args.onSelect?.(item);
       }
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        import Component from "@glimmer/component";
+        import { on } from "@ember/modifier";
+
+        class Counter extends Component {
+          add = () => {
+            this.args.count = this.args.count + 1;
+          };
+
+          <template><button type="button" {{on "click" this.add}}>{{@count}}</button></template>
+        }
+
+        <template><Counter @count={{1}} /></template>
+    run: pnpm dev
+    result: Click the button, and look at the browser console.
 ---
 
 Arguments belong to the component that passed them. They go down only, so a change has to happen where the value lives.
