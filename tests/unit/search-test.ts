@@ -11,6 +11,7 @@ function error(slug: string, packageName: string, ...texts: string[]): ErrorSumm
     stage: "runtime",
     messages: texts.map((text) => ({ text, package: packageName })),
     fixes: ["change-code"],
+    conflicts: [],
   };
 }
 

@@ -26,6 +26,7 @@ const entry: ErrorEntry = {
       pulls: [{ title: "Release 2", url: "https://github.com/some/dep/pull/12" }],
     },
   ],
+  conflicts: [],
   reproductions: [
     {
       packages: { "ember-cli": "5.1.0", vite: "8.0.0" },

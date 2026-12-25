@@ -2,26 +2,50 @@ import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { on } from "@ember/modifier";
 import { LinkTo } from "@ember/routing";
+import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 
+import { ConflictReport } from "#components/conflict-report.gts";
 import { ErrorText } from "#components/error-text.gts";
 import { InlineCode } from "#components/inline-code.gts";
 import { fixLabel, fixLabels } from "#utils/labels.ts";
+import {
+  canPrint,
+  findConflicts,
+  projectFromBlueprint,
+  projectFromPackageJson,
+} from "#utils/project.ts";
 import { createSearch } from "#utils/search.ts";
 
-import type { ErrorSummary, FixKind } from "#app/types.ts";
+import type { Blueprint, Blueprints, ErrorSummary, FixKind } from "#app/types.ts";
+import type ProjectService from "#services/project.ts";
 
 /** A longer search, such as a pasted log, does not go in the URL. */
 const MAX_SHARED_QUERY = 500;
 
 interface Signature {
-  Args: { errors: ErrorSummary[] };
+  Args: { errors: ErrorSummary[]; blueprints: Blueprints };
+}
+
+/** The blueprints that most apps start from come first. The others follow in the order of the data. */
+const kinds: Record<string, string> = {
+  "@ember/app-blueprint": "Vite",
+  "@ember-tooling/classic-build-app-blueprint": "Classic",
+  "ember-cli": "Classic",
+};
+
+function idOf({ blueprint, version }: Blueprint) {
+  return `${blueprint}@${version}`;
 }
 
 export class ErrorSearch extends Component<Signature> {
   @tracked query = "";
   @tracked package = "";
   @tracked fix = "";
+  @tracked blueprint = "";
+  @tracked uploadProblem = "";
+
+  @service("project") declare projects: ProjectService;
 
   search = createSearch(this.args.errors);
 
@@ -35,13 +59,47 @@ export class ErrorSearch extends Component<Signature> {
     this.args.errors.some((error) => error.fixes.includes(kind)),
   );
 
+  /** Newest first, in a group for each package that blueprints come from. */
+  blueprintGroups = [
+    ...new Set([
+      ...Object.keys(kinds),
+      ...this.args.blueprints.blueprints.map(({ blueprint }) => blueprint),
+    ]),
+  ]
+    .map((name) => ({
+      label: kinds[name] ? `${kinds[name]}: ${name}` : name,
+      blueprints: this.args.blueprints.blueprints
+        .filter(({ blueprint }) => blueprint === name)
+        .reverse(),
+    }))
+    .filter((group) => group.blueprints.length > 0);
+
+  @cached
+  get project() {
+    const blueprint = this.args.blueprints.blueprints.find((item) => idOf(item) === this.blueprint);
+
+    return blueprint
+      ? projectFromBlueprint(blueprint, this.args.blueprints)
+      : this.projects.uploaded;
+  }
+
+  @cached
+  get conflicts() {
+    const { uploaded } = this.projects;
+
+    return uploaded ? findConflicts(uploaded, this.args.errors) : [];
+  }
+
   @cached
   get results() {
-    return this.search(this.query).filter(
-      ({ error }) =>
-        (!this.package || error.messages.some((message) => message.package === this.package)) &&
-        (!this.fix || error.fixes.some((kind) => kind === this.fix)),
-    );
+    const { project } = this;
+
+    return this.search(
+      this.query,
+      (message) =>
+        (!this.package || message.package === this.package) &&
+        (!project || canPrint(project, message)),
+    ).filter(({ error }) => !this.fix || error.fixes.some((kind) => kind === this.fix));
   }
 
   get count() {
@@ -60,6 +118,7 @@ export class ErrorSearch extends Component<Signature> {
     this.query = params.get("q") ?? "";
     this.package = params.get("package") ?? "";
     this.fix = params.get("fix") ?? "";
+    this.blueprint = params.get("blueprint") ?? "";
   });
 
   writeUrl = () => {
@@ -69,6 +128,7 @@ export class ErrorSearch extends Component<Signature> {
       q: query.length <= MAX_SHARED_QUERY ? query : "",
       package: this.package,
       fix: this.fix,
+      blueprint: this.blueprint,
     };
 
     for (const [name, value] of Object.entries(params)) {
@@ -91,6 +151,36 @@ export class ErrorSearch extends Component<Signature> {
   setFix = (event: Event) => {
     this.fix = (event.target as HTMLSelectElement).value;
     this.writeUrl();
+  };
+
+  setBlueprint = (event: Event) => {
+    this.blueprint = (event.target as HTMLSelectElement).value;
+    this.projects.uploaded = undefined;
+    this.uploadProblem = "";
+    this.writeUrl();
+  };
+
+  upload = async (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) return;
+
+    try {
+      this.projects.uploaded = projectFromPackageJson(await file.text(), this.args.blueprints);
+      this.uploadProblem = "";
+      this.blueprint = "";
+      this.writeUrl();
+    } catch (error) {
+      this.uploadProblem = (error as Error).message;
+    }
+
+    // Without this, the browser reports no change when the same file is chosen again.
+    input.value = "";
+  };
+
+  removeUpload = () => {
+    this.projects.uploaded = undefined;
   };
 
   <template>
@@ -129,7 +219,52 @@ export class ErrorSearch extends Component<Signature> {
           </select>
         </label>
 
-        <p class="count" role="status">{{this.count}}</p>
+        <label>
+          <span class="label">Started from</span>
+          <select {{on "change" this.setBlueprint}}>
+            <option value="" selected={{eq this.blueprint ""}}>Any blueprint</option>
+            {{#each this.blueprintGroups as |group|}}
+              <optgroup label={{group.label}}>
+                {{#each group.blueprints as |item|}}
+                  <option
+                    value={{idOf item}}
+                    selected={{eq this.blueprint (idOf item)}}
+                  >{{item.blueprint}} {{item.version}}</option>
+                {{/each}}
+              </optgroup>
+            {{/each}}
+          </select>
+        </label>
+
+        <label class="upload">
+          <input type="file" accept=".json,application/json" {{on "change" this.upload}} />
+          <span class="button">Use my package.json</span>
+        </label>
+      </div>
+
+      <p class="hint">Your package.json stays in your browser. It shows which versions do not work
+        together.</p>
+
+      {{#if this.uploadProblem}}
+        <p class="problem" role="alert">{{this.uploadProblem}}</p>
+      {{/if}}
+
+      {{#if this.projects.uploaded}}
+        <ConflictReport @conflicts={{this.conflicts}} />
+      {{/if}}
+
+      <div class="summary">
+        <p role="status">
+          {{this.count}}
+          {{#if this.project}}
+            that the dependencies of
+            <strong>{{this.project.name}}</strong>
+            can cause
+          {{/if}}
+        </p>
+        {{#if this.projects.uploaded}}
+          <button type="button" class="button" {{on "click" this.removeUpload}}>Remove package.json</button>
+        {{/if}}
       </div>
     </search>
 
@@ -199,13 +334,65 @@ export class ErrorSearch extends Component<Signature> {
         font: inherit;
       }
 
-      .count {
-        margin: 0 0 0.45rem auto;
+      select {
+        max-width: 11.5rem;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.45rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .button:hover {
+        border-color: currentColor;
+      }
+
+      /* The input stays in the page for the keyboard and for screen readers. */
+      .upload input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .upload input:focus-visible + .button {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .hint {
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      .problem {
+        margin: 1rem 0 0;
+        color: var(--error-text);
+      }
+
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-top: 1.25rem;
         color: var(--muted);
       }
 
+      .summary p {
+        margin: 0;
+      }
+
       .results {
-        margin: 1.5rem 0 0;
+        margin: 0.75rem 0 0;
         padding: 0;
         border-top: 1px solid var(--line);
         list-style: none;

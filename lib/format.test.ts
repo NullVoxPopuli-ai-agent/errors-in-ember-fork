@@ -136,6 +136,26 @@ void test("reads reproductions", () => {
   ]);
 });
 
+void test("reads conflicts, which need more than one condition", () => {
+  const add = (yaml: string) => valid.replace("fixes:", `conflicts:\n${yaml}\nfixes:`);
+
+  assert.deepEqual(parseEntry("an-error", valid).conflicts, []);
+  assert.deepEqual(
+    parseEntry(
+      "an-error",
+      add('  - packages: { a: ">=2", b: "<3" }\n  - { packages: { a: "1" }, without: [b] }'),
+    ).conflicts,
+    [
+      { packages: { a: ">=2", b: "<3" }, without: [], note: undefined },
+      { packages: { a: "1" }, without: ["b"], note: undefined },
+    ],
+  );
+  assert.deepEqual(problems(add('  - packages: { a: "new" }')), [
+    'conflicts[0].packages.a "new" is not a semver range',
+    'conflicts[0].packages needs two packages, or one and a "without"',
+  ]);
+});
+
 void test("needs a body and a kebab-case name", () => {
   assert.deepEqual(problems(valid.replace("Because of **reasons**.", ""), "An_Error"), [
     "file name is not kebab-case",

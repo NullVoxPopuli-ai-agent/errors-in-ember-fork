@@ -1,10 +1,10 @@
-import { copyFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
 import { parseEntry } from "./format.ts";
 import { loadEntries } from "./load.ts";
 
-import type { ErrorSummary } from "../app/types.ts";
+import type { Blueprints, ErrorSummary } from "../app/types.ts";
 import type { Plugin } from "vite";
 
 const id = "virtual:errors";
@@ -33,8 +33,13 @@ export function errorEntries(folder: string): Plugin {
           slug: entry.slug,
           title: entry.title,
           stage: entry.stage,
-          messages: entry.messages.map(({ text, package: name }) => ({ text, package: name })),
+          messages: entry.messages.map(({ text, package: name, versions }) => ({
+            text,
+            package: name,
+            versions,
+          })),
           fixes: [...new Set(entry.fixes.map((fix) => fix.kind))],
+          conflicts: entry.conflicts,
         };
       });
 
@@ -47,6 +52,44 @@ export function errorEntries(folder: string): Plugin {
         code: `export default ${JSON.stringify(parseEntry(basename(file, ".md"), code))};`,
         map: null,
       };
+    },
+  };
+}
+
+const blueprintsId = "virtual:blueprints";
+
+/** `import blueprints from "virtual:blueprints"` gives the dependencies that errors mention, of each blueprint. */
+export function blueprintVersions(file: string, folder: string): Plugin {
+  return {
+    name: "blueprint-versions",
+    resolveId(source) {
+      if (source === blueprintsId) return `\0${blueprintsId}`;
+    },
+    load(source) {
+      if (source !== `\0${blueprintsId}`) return;
+
+      this.addWatchFile(resolve(file));
+      this.addWatchFile(resolve(folder));
+
+      const { lookedUp, blueprints } = JSON.parse(readFileSync(file, "utf8")) as Blueprints;
+      const used = new Set(
+        loadEntries(folder).flatMap((entry) => entry.messages.map((message) => message.package)),
+      );
+
+      function pick<Value>(packages: Record<string, Value>) {
+        return Object.fromEntries(Object.entries(packages).filter(([name]) => used.has(name)));
+      }
+
+      const data: Blueprints = {
+        lookedUp: lookedUp.filter((name) => used.has(name)),
+        blueprints: blueprints.map((blueprint) => ({
+          ...blueprint,
+          direct: pick(blueprint.direct),
+          indirect: pick(blueprint.indirect),
+        })),
+      };
+
+      return `export default ${JSON.stringify(data)};`;
     },
   };
 }

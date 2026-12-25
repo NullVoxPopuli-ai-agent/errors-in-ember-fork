@@ -133,12 +133,16 @@ export function createSearch(errors: ErrorSummary[]) {
     return coverage >= MIN_COVERAGE ? coverage : 0;
   }
 
-  return function search(input: string): Result[] {
+  /** `accepts` leaves out wordings. An error with no wording left is not a result. */
+  return function search(
+    input: string,
+    accepts: (message: Result["message"]) => boolean = () => true,
+  ): Result[] {
     const query = normalize(input).trim();
 
     if (query === "") {
       return errors.flatMap((error) => {
-        const [message] = error.messages;
+        const message = error.messages.find(accepts);
 
         return message ? [{ error, message }] : [];
       });
@@ -149,6 +153,7 @@ export function createSearch(errors: ErrorSummary[]) {
     return index
       .flatMap((entry) => {
         const [best] = entry.messages
+          .filter((candidate) => accepts(candidate.message))
           .map((candidate) => ({
             error: entry.error,
             message: candidate.message,
