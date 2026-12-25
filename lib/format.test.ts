@@ -70,6 +70,42 @@ void test("reports fields that a fix needs, and fields that do not exist", () =>
   ]);
 });
 
+void test("reads reproductions", () => {
+  const add = (yaml: string) => valid.replace("fixes:", `reproductions:\n${yaml}\nfixes:`);
+  const good = `
+  - packages: { ember-cli: "5.1.0" }
+    project: npx ember-cli@5.1.0 new repro
+    files:
+      app/a.js: |
+        let a;
+    run: npx ember build
+    result: See \`dist\`.`;
+
+  assert.deepEqual(parseEntry("an-error", valid).reproductions, []);
+  assert.deepEqual(parseEntry("an-error", add(good)).reproductions, [
+    {
+      title: undefined,
+      packages: { "ember-cli": "5.1.0" },
+      project: "npx ember-cli@5.1.0 new repro",
+      files: [{ path: "app/a.js", content: "let a;" }],
+      run: "npx ember build",
+      result: "<p>See <code>dist</code>.</p>\n",
+    },
+  ]);
+  assert.deepEqual(
+    problems(add(good.replace('"5.1.0"', '"^5.1.0"').replace("app/a.js", "../a.js"))),
+    [
+      "reproductions[0].files.../a.js is not a path inside of the project",
+      'reproductions[0].packages.ember-cli is not an exact version, such as "1.2.3"',
+    ],
+  );
+  assert.deepEqual(problems(add("  - title: Nothing else")), [
+    "reproductions[0].project is missing",
+    "reproductions[0].run is missing",
+    "reproductions[0].packages is not a map of package names to exact versions",
+  ]);
+});
+
 void test("needs a body and a kebab-case name", () => {
   assert.deepEqual(problems(valid.replace("Because of **reasons**.", ""), "An_Error"), [
     "file name is not kebab-case",

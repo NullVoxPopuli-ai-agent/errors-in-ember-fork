@@ -32,6 +32,21 @@ export interface Fix {
   steps?: string | undefined;
 }
 
+/** How someone made the error happen, from an empty folder. */
+export interface Reproduction {
+  title?: string | undefined;
+  /** The exact versions that it was done with. */
+  packages: Record<string, string>;
+  /** Shell commands that make the project, from an empty folder. */
+  project: string;
+  /** The files to write into the project, by path. */
+  files: { path: string; content: string }[];
+  /** Shell commands that lead to the error, inside the project. */
+  run: string;
+  /** What to do or look at after `run`. HTML, rendered from Markdown. */
+  result?: string | undefined;
+}
+
 export interface Link {
   title: string;
   url: string;
@@ -43,6 +58,7 @@ export interface ErrorEntry {
   stage: Stage;
   messages: Message[];
   fixes: Fix[];
+  reproductions: Reproduction[];
   related: string[];
   links: Link[];
   /** HTML, rendered from Markdown. */
