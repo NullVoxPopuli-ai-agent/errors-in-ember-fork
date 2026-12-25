@@ -1,0 +1,30 @@
+---
+title: "No tests run after the upgrade to ember-qunit 9"
+stage: test
+messages:
+  - text: "No tests were run."
+    package: qunit
+    note: "In a classic app, with ember-qunit 9.0.0 or newer. The app itself works."
+fixes:
+  - kind: change-code
+    steps: |
+      Load the tests in `tests/test-helper.js`, before `start()`:
+
+      ```js
+      import { loadTests } from "ember-qunit/test-loader";
+      import { start } from "ember-qunit";
+
+      // setApplication(...) and setup(QUnit.assert) stay here
+
+      loadTests();
+      start();
+      ```
+  - kind: realign-dependencies
+    when: You want to keep the test helper as it is
+    packages:
+      "ember-qunit": "^8.1.1"
+related:
+  - ember-qunit-unmet-peer-dependencies
+---
+
+Up to ember-qunit 8, `start()` also loaded every test module. ember-qunit 9 no longer does, because Vite apps import their tests in another way. A classic app has to call `loadTests()` itself.
