@@ -13,6 +13,9 @@ fixes:
       "@embroider/compat": "^4.1.30"
     steps: |
       1.7.15 also works. If a lockfile keeps 1.7.14, this upgrades it.
+affects:
+  - packages:
+      "@embroider/vite": "1.7.14"
 reproductions:
   - packages:
       "@embroider/vite": "1.7.14"

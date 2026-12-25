@@ -1,13 +1,14 @@
 import { module, test } from "qunit";
 
 import {
+  canHave,
   canPrint,
   findConflicts,
   projectFromBlueprint,
   projectFromPackageJson,
 } from "#utils/project.ts";
 
-import type { Blueprint, Blueprints, Conflict, ErrorSummary } from "#app/types.ts";
+import type { Affected, Blueprint, Blueprints, Conflict, ErrorSummary } from "#app/types.ts";
 
 const classic: Blueprint = {
   blueprint: "ember-cli",
@@ -42,6 +43,7 @@ function error(slug: string, ...conflicts: Partial<Conflict>[]): ErrorSummary {
     stage: "build",
     messages: [],
     fixes: [],
+    affects: [],
     conflicts: conflicts.map((conflict) => ({ packages: {}, without: [], ...conflict })),
   };
 }
@@ -107,6 +109,52 @@ module("Unit | project", function () {
       () => projectFromPackageJson('{"name":"x"}', blueprints),
       /lists no dependencies/,
     );
+  });
+
+  test("an error that needs versions of other packages", function (assert) {
+    const affects: Affected[] = [
+      { packages: { "ember-source": "<4.0.0" }, without: [] },
+      { packages: { "ember-cli": "*" }, without: ["vite"] },
+    ];
+
+    assert.true(canHave(upload({ "ember-source": "~7.5.0" }), { affects: [] }));
+    assert.true(canHave(upload({ "ember-source": "~3.28.0" }), { affects }), "first item");
+    assert.false(canHave(upload({ "ember-source": "~7.5.0" }), { affects }), "no item");
+    assert.true(
+      canHave(upload({ "ember-source": "~7.5.0", "ember-cli": "~7.5.0" }), { affects }),
+      "second item",
+    );
+    assert.false(
+      canHave(upload({ "ember-source": "~7.5.0", "ember-cli": "~7.5.0", vite: "^8.0.0" }), {
+        affects,
+      }),
+      "has the package that should be missing",
+    );
+    assert.true(canHave(upload({ "ember-source": "workspace:*" }), { affects }), "any version");
+    assert.true(canHave(projectFromBlueprint(classic, blueprints), { affects }));
+  });
+
+  test("an app has to list a package that nothing else brings along", function (assert) {
+    const affects: Affected[] = [{ packages: { "ember-cli-mirage": "*" }, without: [] }];
+
+    assert.false(canHave(upload({ "ember-source": "~7.5.0" }), { affects }));
+    assert.true(canHave(upload({ "ember-cli-mirage": "github:some/fork" }), { affects }));
+    assert.true(
+      canHave(projectFromBlueprint(classic, blueprints), { affects }),
+      "a new app can get it later",
+    );
+  });
+
+  test("the packages of a classic build need ember-cli", function (assert) {
+    const classicWithBroccoli = { ...classic, indirect: { broccoli: ["3.5.2"] } };
+    const project = (dependencies: Record<string, string>) =>
+      projectFromPackageJson(JSON.stringify({ dependencies }), {
+        lookedUp: ["broccoli"],
+        blueprints: [classicWithBroccoli],
+      });
+
+    assert.false(canPrint(project({ "ember-source": "~7.5.0" }), { package: "broccoli" }));
+    assert.true(canPrint(project({ "ember-cli": "~7.5.0" }), { package: "broccoli" }));
   });
 
   test("conflicts, certain ones first", function (assert) {

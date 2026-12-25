@@ -47,6 +47,7 @@ Quote a `text` or `title` that contains a backtick, a colon or a `#`, because YA
 | `messages`      | yes    | Every exact wording. See below                                                    |
 | `fixes`         | yes    | What to do, most likely fix first. See below                                      |
 | `awaiting`      | no     | Releases that people wait for, and their open pull requests. See below            |
+| `affects`       | no     | The dependencies that an app needs to have the error. See below                   |
 | `conflicts`     | no     | Versions that cause the error together. See below                                 |
 | `reproductions` | no     | Steps that make the error happen. See below                                       |
 | `related`       | no     | File names of other entries, without `.md`                                        |
@@ -115,6 +116,28 @@ Run `pnpm check:upstream` to find linked pull requests that have merged or close
 - **Merged and released:** remove the item, and put the new version in `fixes`.
 - **Merged, not released:** remove the item, and say in the body which release will have it.
 - **Closed:** link the pull request that replaced it, or remove the item.
+
+## Affected apps
+
+The filters for a blueprint and a package.json hide an error when the app has other versions of the package that prints it. Add `affects` when the error also depends on other packages.
+
+```yaml
+affects:
+  - packages:
+      ember-qunit: "<6.0.0"
+  - packages:
+      ember-cli: "*"
+    without: ["@embroider/vite"]
+```
+
+| Field      | Needed | What it is                                                                           |
+| ---------- | ------ | ------------------------------------------------------------------------------------ |
+| `packages` | yes    | Semver ranges, in quotes. The app has every one of these packages, in these versions |
+| `without`  | no     | Packages that the app does not have                                                  |
+
+- Any one item of the list is enough.
+- For an error that comes from an upgrade, include the versions before it and the first major version with the error. An app that is further along went through that upgrade already.
+- Leave it out when another cause can give the same error in any app.
 
 ## Conflicts
 

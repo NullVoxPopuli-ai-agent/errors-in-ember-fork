@@ -18,6 +18,9 @@ fixes:
     when: "It still fails"
     steps: |
       The stack trace names the package that has the old plugin. Update the addon that brings it.
+affects:
+  - packages:
+      "ember-cli": "*"
 related:
   - broccoli-old-read-rebuild-plugin
 links:

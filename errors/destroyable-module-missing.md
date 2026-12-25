@@ -23,6 +23,9 @@ fixes:
     version: ">=3.28.0"
     steps: |
       The module is built in from 3.22 on.
+affects:
+  - packages:
+      "ember-source": "<3.22.0"
 reproductions:
   - packages:
       ember-source: "2.18.2"

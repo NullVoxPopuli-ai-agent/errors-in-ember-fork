@@ -14,6 +14,9 @@ fixes:
       "ember-cli": "^6.4.0"
     steps: |
       This also works with ember-source 4.12. Only ember-source 3.28 needs ember-cli 4.12 or older, and its generators don't have this problem.
+affects:
+  - packages:
+      "ember-cli": "<6.4.0"
 reproductions:
   - packages:
       ember-cli: "5.12.0"

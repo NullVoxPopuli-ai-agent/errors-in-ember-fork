@@ -26,6 +26,7 @@ const entry: ErrorEntry = {
       pulls: [{ title: "Release 2", url: "https://github.com/some/dep/pull/12" }],
     },
   ],
+  affects: [],
   conflicts: [],
   reproductions: [
     {

@@ -9,6 +9,9 @@ fixes:
   - kind: upgrade-addon
     package: "vite"
     version: "^7.1.0"
+affects:
+  - packages:
+      "vite": "<7.1.0"
 related:
   - embroider-vite-prebuild-failed
   - embroider-vite-optimize-deps

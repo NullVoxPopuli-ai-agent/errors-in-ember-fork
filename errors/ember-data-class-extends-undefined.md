@@ -11,6 +11,11 @@ fixes:
     version: "~1.16.0"
     steps: |
       Also pin `@embroider/addon-shim` to `~1.9.0`. Use both only for the packages that ask for `^1`, and try to remove them when you update ember-data.
+affects:
+  - packages:
+      "ember-data": ">=4.0.0 <5.0.0"
+  - packages:
+      "@ember-data/model": ">=4.0.0 <5.0.0"
 related:
   - macros-dependency-satisfies
 links:

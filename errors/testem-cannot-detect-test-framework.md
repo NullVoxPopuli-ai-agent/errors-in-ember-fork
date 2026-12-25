@@ -26,6 +26,9 @@ fixes:
       "@ember/test-helpers": "^3.0.3"
     steps: |
       ember-qunit 7 needs ember-source 4. On ember-source 3.28, use `ember-qunit` 6.2 with `@ember/test-helpers` 2.9.
+affects:
+  - packages:
+      "ember-cli": "<5.1.0"
 conflicts:
   - packages:
       ember-qunit: ">=8.0.0"

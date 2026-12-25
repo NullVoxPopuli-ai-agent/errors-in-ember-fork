@@ -18,6 +18,10 @@ fixes:
     when: The import is in an addon that you can't upgrade
     packages:
       "@ember/test-helpers": "~5.5.2"
+affects:
+  - packages:
+      "@ember/test-helpers": "*"
+    without: ["@embroider/vite"]
 reproductions:
   - packages:
       "@ember/test-helpers": "5.8.1"

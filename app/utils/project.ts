@@ -2,7 +2,14 @@ import intersects from "semver/ranges/intersects";
 import subset from "semver/ranges/subset";
 import validRange from "semver/ranges/valid";
 
-import type { Blueprint, Blueprints, Conflict, ErrorSummary, Message } from "#app/types.ts";
+import type {
+  Affected,
+  Blueprint,
+  Blueprints,
+  Conflict,
+  ErrorSummary,
+  Message,
+} from "#app/types.ts";
 
 /** The dependencies of an app, to tell which errors it can have. */
 export interface Project {
@@ -22,6 +29,24 @@ export interface Project {
  * has no ember-source, because the app that tests the addon has it.
  */
 const always = ["ember-source", "node", "npm", "pnpm", "yarn"];
+
+/** These only run in a build of ember-cli, also when an addon brings them along. */
+const needEmberCli = new Set([
+  "babel-plugin-debug-macros",
+  "babel-plugin-ember-modules-api-polyfill",
+  "babel-plugin-htmlbars-inline-precompile",
+  "broccoli",
+  "broccoli-plugin",
+  "ember-auto-import",
+  "ember-cli-babel",
+  "ember-cli-htmlbars",
+  "ember-cli-preprocess-registry",
+  "ember-cli-typescript",
+  "ember-cli-version-checker",
+  "testem",
+  "watch-detector",
+  "webpack",
+]);
 
 function rangeOf(version: string): string | undefined {
   // `workspace:^1.0.0`, `npm:other-name@^1.0.0`
@@ -91,7 +116,9 @@ export function projectFromPackageJson(
     // A package.json does not show what its dependencies depend on.
     possible: new Set([
       ...always,
-      ...blueprints.flatMap((blueprint) => Object.keys(blueprint.indirect)),
+      ...blueprints
+        .flatMap((blueprint) => Object.keys(blueprint.indirect))
+        .filter((name) => packages.has("ember-cli") || !needEmberCli.has(name)),
     ]),
     known: new Set([
       ...lookedUp,
@@ -113,6 +140,22 @@ export function canPrint(project: Project, message: Pick<Message, "package" | "v
   return ranges.some(
     (range) => range === undefined || intersects(range, versions, { includePrerelease: true }),
   );
+}
+
+function hasAffected(project: Project, { packages, without }: Affected) {
+  if (without.some((name) => project.packages.has(name))) return false;
+
+  return Object.entries(packages).every(([name, versions]) => {
+    // A package.json shows everything that an app installed by itself. A blueprint is only the start of an app.
+    if (project.listed && !project.packages.has(name)) return project.possible.has(name);
+
+    return canPrint(project, { package: name, versions });
+  });
+}
+
+/** Whether a project can have an error, apart from its messages. When there is no way to tell, it can. */
+export function canHave(project: Project, { affects }: Pick<ErrorSummary, "affects">) {
+  return affects.length === 0 || affects.some((item) => hasAffected(project, item));
 }
 
 export interface FoundConflict {

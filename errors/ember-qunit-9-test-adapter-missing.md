@@ -17,6 +17,9 @@ fixes:
     when: You can upgrade Ember
     packages:
       ember-source: ">=4.6.0"
+affects:
+  - packages:
+      "ember-source": "<4.6.0"
 conflicts:
   - packages:
       ember-qunit: ">=9.0.4"

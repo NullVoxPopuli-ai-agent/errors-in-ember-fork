@@ -30,6 +30,9 @@ fixes:
       "ember-data": "~4.12.8"
     steps: |
       ember-data 4.11 installs with this too, but does not build with Vite.
+affects:
+  - packages:
+      "ember-source": "<5.0.0"
 reproductions:
   - packages:
       ember-vite-codemod: "1.9.0"

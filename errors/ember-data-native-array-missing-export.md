@@ -18,6 +18,10 @@ fixes:
       "ember-data": "~5.3.13"
     steps: |
       An app with ember-data 5.3 builds and starts on ember-source 3.28. Its API changed a lot since ember-data 4, so test your models well.
+affects:
+  - packages:
+      "ember-source": "<4.3.0"
+      "ember-data": "<5.0.0"
 conflicts:
   - packages:
       ember-data: ">=4.8.0 <5.0.0"

@@ -29,6 +29,9 @@ fixes:
     version: ">=6.8.0"
     steps: |
       `trackedArray`, `trackedObject`, `trackedMap`, `trackedSet`, `trackedWeakMap` and `trackedWeakSet` are built in from 6.8 on.
+affects:
+  - packages:
+      "ember-source": "<6.8.0"
 reproductions:
   - packages:
       ember-source: "5.12.0"

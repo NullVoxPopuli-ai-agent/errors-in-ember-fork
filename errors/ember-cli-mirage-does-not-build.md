@@ -14,6 +14,9 @@ fixes:
     replacement: ember-mirage
     steps: |
       Install `ember-mirage` and `miragejs`, and move the config over. Models and factories need explicit imports. ember-upgrade does this in its `ember-cli-mirage` stage.
+affects:
+  - packages:
+      "ember-cli-mirage": "*"
 reproductions:
   - title: Without a mirage folder
     packages:

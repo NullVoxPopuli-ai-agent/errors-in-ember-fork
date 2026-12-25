@@ -14,6 +14,9 @@ fixes:
     when: "It is another helper"
     steps: |
       Check the import of the helper that the stack trace points at. An import of a name that the module does not export also gives `undefined`.
+affects:
+  - packages:
+      "ember-source": "<5.2.0"
 related:
   - component-manager-not-found
 links:

@@ -18,6 +18,9 @@ fixes:
     packages:
       "@glimmer/component": "^2.2.1"
       ember-source: ">=6.1.0"
+affects:
+  - packages:
+      "ember-source": "<6.1.0"
 conflicts:
   - packages:
       "@glimmer/component": ">=2.0.0"

@@ -1,4 +1,4 @@
-import { click, findAll, render, select, triggerEvent } from "@ember/test-helpers";
+import { click, fillIn, findAll, render, select, triggerEvent } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -13,6 +13,7 @@ function error(slug: string, versions: string): ErrorSummary {
     stage: "build",
     messages: [{ text: `Text of ${slug}`, package: "ember-source", versions }],
     fixes: ["change-code"],
+    affects: [],
     conflicts: [],
   };
 }
@@ -68,6 +69,7 @@ module("Rendering | ErrorSearch", function (hooks) {
     const url = new URL(window.location.href);
 
     url.searchParams.delete("blueprint");
+    url.searchParams.delete("q");
     window.history.replaceState(window.history.state, "", url);
   });
 
@@ -95,6 +97,18 @@ module("Rendering | ErrorSearch", function (hooks) {
 
     assert.dom("section").doesNotExist();
     assert.dom("[role=status]").hasText("2 errors");
+  });
+
+  test("a search says when the project hides a match", async function (assert) {
+    await select(blueprintSelect, "ember-cli@5.12.0");
+    await fillIn("textarea", "Text of old");
+
+    assert.deepEqual(titles(), ["new"]);
+    assert.dom("[role=status]").includesText("The best match for this text, old, should not");
+
+    await fillIn("textarea", "Text of new");
+
+    assert.dom("[role=status]").doesNotIncludeText("The best match");
   });
 
   test("a file that is not a package.json shows a problem", async function (assert) {
