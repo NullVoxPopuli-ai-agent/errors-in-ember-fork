@@ -13,7 +13,7 @@ messages:
     versions: ">=3.25.0 <5.6.0 || >=5.9.0"
   - text: "Attempted to resolve a value in a strict mode template, but that value was not in scope: ${freeName}"
     package: "ember-source"
-    versions: ">=3.25.0 <5.9.0"
+    versions: ">=3.25.0"
   - text: "Attempted to resolve a component in a strict mode template, but that value was not in scope: {unknown variable}"
     package: "ember-source"
     versions: ">=5.6.0"
@@ -89,6 +89,17 @@ fixes:
       For a property of the class, write `this.name`. For an argument, write `@name`.
 
       ember-source 7 has several of these built in, so check the release notes before you add an import that you may not need.
+  - kind: change-code
+    when: "The name is a TypeScript `enum` or `namespace` from the same file"
+    steps: |
+      The compiler does not see these. Use an object, or move the enum to its own `.ts` file and import it.
+
+      ```diff
+      -enum Size { Small = "small", Large = "large" }
+      +const Size = { Small: "small", Large: "large" } as const;
+      ```
+
+      Where the code uses `Size` as a type, write `(typeof Size)[keyof typeof Size]`.
 ---
 
 In a `<template>` tag, every name comes from JavaScript. Nothing is looked up in `app/components` or `app/helpers`.
