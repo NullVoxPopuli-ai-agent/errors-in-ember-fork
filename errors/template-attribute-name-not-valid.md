@@ -25,6 +25,20 @@ fixes:
       | `<` | A `<` in text, such as `a < b` | Write `&lt;` |
       | `<` | An HTML comment inside a tag | Move it out, or write `{{! comment }}` |
       | `=` | A name with a mustache, such as `data-{{@key}}="a"` | Write the whole name, or set it with a modifier |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p class="note"">Hello</p>
+        </template>
+    run: pnpm build
 related:
   - template-unclosed-element
   - template-block-in-tag

@@ -27,6 +27,15 @@ fixes:
       "ember-source": "~6.12.0"
     steps: |
       ember-source 6.12 works with ember-cli 5.12.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 ember-cli@5.12.0
+    run: pnpm ember build
 related:
   - ember-cli-cleanup-error
   - ember-qunit-no-tests-were-run

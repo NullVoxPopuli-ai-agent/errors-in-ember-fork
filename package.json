@@ -24,6 +24,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "start": "vite preview",
+    "check:upstream": "node lib/check-upstream.ts",
     "lint:eslint": "eslint . --cache",
     "lint:eslint:fix": "eslint . --fix",
     "lint:errors": "node lib/check.ts",

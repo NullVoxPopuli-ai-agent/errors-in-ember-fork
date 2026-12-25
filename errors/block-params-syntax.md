@@ -128,6 +128,22 @@ fixes:
       - Only components and blocks can have block params, not HTML elements or modifiers.
       - Put a space between the names, and no comma: `as |item index|`. From ember-source 5.6 on, a component accepts a comma, but a block such as `{{#each}}` does not.
       - A name can't have a dot, an `@` or braces. For `as |{ name }|`, write `as |item|` and use `item.name`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        const List = <template>{{yield @items}}</template>;
+
+        <template>
+          <List as |item| @items={{@items}}>{{item}}</List>
+        </template>
+    run: pnpm build
 ---
 
 Block params name what a component yields.

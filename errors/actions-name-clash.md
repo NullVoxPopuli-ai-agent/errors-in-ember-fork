@@ -68,6 +68,303 @@ fixes:
     when: "A native class has `actions = { ... }`, and its parent has an `actions` hash"
     steps: |
       Use a method with `@action` for each action. The field replaces the hash of the parent, and does not merge with it as `.extend({ actions: { ... } })` does.
+reproductions:
+  - title: "[BUG] Somehow the target doesn't have actions!"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Menu extends Component {
+              get actions() {
+                return undefined;
+              }
+            
+              @action
+              save() {}
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{on "click" this.save}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: "Cannot set properties of undefined (setting 'save')"
+    packages:
+      ember-source: "3.28.12"
+      ember-cli: "3.28.6"
+    project: |
+      pnpm dlx ember-cli@3.28.6 new my-app --skip-npm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@3.28.12 ember-cli@3.28.6
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Menu extends Component {
+              get actions() {
+                return undefined;
+              }
+            
+              @action
+              save() {}
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{on "click" this.save}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm ember test
+  - title: Cannot set property actions of
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Parent extends Component {
+              get actions() {
+                return [];
+              }
+            }
+            
+            class Menu extends Parent {
+              @action
+              save() {}
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{on "click" this.save}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: this.actions is not a function
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Parent extends Component {
+              actions() {}
+            }
+            
+            class Menu extends Parent {
+              @action
+              save() {
+                this.actions();
+              }
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{on "click" this.save}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: "Cannot read properties of undefined (reading 'items')"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Menu extends Component {
+              get actions() {
+                return this.args.items;
+              }
+            
+              @action
+              save() {}
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{on "click" this.save}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: "`actions` must be provided at extend time"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      app/templates/application.gjs: |
+        import Component from '@ember/component';
+
+        class Menu extends Component {}
+
+        const list = [1, 2];
+
+        <template><Menu @actions={{list}} /></template>
+    run: pnpm start
+    result: "Open `http://localhost:4200`, and look at the browser console."
+  - title: "as the value for `actions` but `actions` cannot be an Array"
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    files:
+      app/components/menu.js: |
+        import Component from '@ember/component';
+
+        export default Component.extend({ actions: [1] });
+      app/components/menu.hbs: |
+        <button type="button">Save</button>
+      app/templates/application.hbs: |
+        <Menu />
+    run: pnpm start
+    result: "Open `http://localhost:4200`, and look at the browser console."
+  - title: "An action named 'save' was not found in"
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    files:
+      app/components/menu.js: |
+        import Component from '@glimmer/component';
+        import { action } from '@ember/object';
+
+        export default class Menu extends Component {
+          get actions() {
+            return [1];
+          }
+
+          @action
+          save() {}
+        }
+      app/components/menu.hbs: |
+        <button type="button" onclick={{action "save"}}>Save</button>
+      app/templates/application.hbs: |
+        <Menu />
+    run: pnpm start
+    result: "Open `http://localhost:4200`, and look at the browser console."
+  - title: "had no action handler for: save"
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    files:
+      tests/integration/menu-test.js: |
+        import { module, test } from 'qunit';
+        import { click, render } from '@ember/test-helpers';
+        import { hbs } from 'ember-cli-htmlbars';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { setComponentTemplate } from '@ember/component';
+        import Component from '@ember/component';
+        import { action } from '@ember/object';
+
+        module('menu', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it works', async function (assert) {
+            class Menu extends Component {
+              get actions() {
+                return [1];
+              }
+            
+              @action
+              save() {}
+            }
+            this.Menu = setComponentTemplate(hbs`<button type="button" {{action "save"}}>Save</button>`, Menu);
+            await render(hbs`<this.Menu />`);
+            await click('button');
+            assert.ok(true);
+          });
+        });
+    run: pnpm ember test
 related:
   - emberobject-create-misuse
   - action-did-not-exist

@@ -34,6 +34,14 @@ fixes:
       ```
 
       Then get it with `FastBoot.require("node-fetch")`. Built-in modules such as `crypto` have to be in the list too.
+awaiting:
+  - release: "FastBoot 7, a rewrite that renders with a DOM"
+    checked: "2026-12-25"
+    note: |
+      It removes `fastbootDependencies` and `FastBoot.require()`. The pull request is a draft, and a breaking change.
+    pulls:
+      - title: "FastBoot 7: render with a DOM, for classic and Vite apps"
+        url: https://github.com/ember-fastboot/ember-cli-fastboot/pull/990
 ---
 
 FastBoot runs the app in a closed room, which can reach only what you allow.

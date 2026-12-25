@@ -70,6 +70,36 @@ void test("reports fields that a fix needs, and fields that do not exist", () =>
   ]);
 });
 
+void test("reads awaited releases", () => {
+  const add = (yaml: string) => valid.replace("fixes:", `awaiting:\n${yaml}\nfixes:`);
+  const good = `
+  - release: A new \`dep\`
+    checked: "2026-12-25"
+    note: Use \`old\` until then.
+    pulls:
+      - title: Fix it
+        url: https://github.com/some/dep/pull/12`;
+
+  assert.deepEqual(parseEntry("an-error", valid).awaiting, []);
+  assert.deepEqual(parseEntry("an-error", add(good)).awaiting, [
+    {
+      release: "A new `dep`",
+      checked: "2026-12-25",
+      note: "<p>Use <code>old</code> until then.</p>\n",
+      pulls: [{ title: "Fix it", url: "https://github.com/some/dep/pull/12" }],
+    },
+  ]);
+  assert.deepEqual(problems(add(good.replace("12-25", "02-30").replace("/pull/", "/issues/"))), [
+    'awaiting[0].checked is not a "YYYY-MM-DD" date',
+    "awaiting[0].pulls[0].url is not the URL of a GitHub pull request",
+  ]);
+  assert.deepEqual(problems(add("  - note: Nothing else")), [
+    "awaiting[0].release is missing",
+    'awaiting[0].checked is not a "YYYY-MM-DD" date',
+    "awaiting[0].pulls is empty",
+  ]);
+});
+
 void test("reads reproductions", () => {
   const add = (yaml: string) => valid.replace("fixes:", `reproductions:\n${yaml}\nfixes:`);
   const good = `

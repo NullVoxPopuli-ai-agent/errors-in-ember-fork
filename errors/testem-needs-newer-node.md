@@ -17,6 +17,16 @@ fixes:
     when: You have to stay on an old Node.js version
     package: testem
     version: "3.18.0"
+reproductions:
+  - packages:
+      node: "16.20.2"
+      testem: "3.21.5"
+    project: |
+      npx --yes ember-cli@3.28.6 new my-app --skip-git --lang en
+      cd my-app
+      npm install --save-dev testem@3.21.5
+    run: "npx --yes node@16.20.2 node_modules/ember-cli/bin/ember test"
+    result: "The last command runs ember-cli on Node.js 16. The ones before it need Node.js 20.19 or newer."
 related:
   - node-version-incompatible
   - cli-node-version

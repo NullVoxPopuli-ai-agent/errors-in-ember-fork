@@ -53,6 +53,22 @@ fixes:
       | `'EOF'` | A block has no closing tag, or has `{{if}}` where `{{/if}}` belongs |
       | `'OPEN_ENDBLOCK'` | A closing tag such as `{{/if}}` has no block to close |
       | `'ID'` | The closing tag has arguments, such as `{{/if @open}}`. Or something follows the block params, such as `as \|item\| key="id"` |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          {{#if @open}}
+            <p>Open</p>
+          {{/each}}
+        </template>
+    run: pnpm build
 related:
   - template-else-in-wrong-place
   - template-unclosed-element

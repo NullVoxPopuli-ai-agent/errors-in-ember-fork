@@ -61,6 +61,37 @@ fixes:
       | `Expected '{', got '<template>'` | `export <template>`. Write `export const Card = <template>…</template>;` or only `<template>…</template>` |
       | ``Unexpected token `<template>` `` | `<template>` is in an object literal, or after `static` or a decorator |
       | ``Unexpected token `,` ``, or another token | A `,`, `let` or `const` in a class body |
+reproductions:
+  - title: From Vite, with only a position
+    packages:
+      ember-source: "7.5.0"
+      content-tag: "4.3.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      echo 'overrides: { content-tag: 4.3.0 }' > pnpm-workspace.yaml
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>Hello</p>
+    run: pnpm build
+  - title: From ESLint, with the reason
+    packages:
+      content-tag: "4.3.0"
+      ember-eslint: "1.2.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --layers eslint-bundled --confirm yes --write yes
+      cd repro
+      echo 'overrides: { content-tag: 4.3.0 }' > pnpm-workspace.yaml
+      pnpm install
+      pnpm add -D ember-eslint@1.2.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <p>Hello</p>
+    run: pnpm eslint app/templates/application.gjs
 related:
   - template-tag-in-js-or-ts-file
   - class-and-object-syntax

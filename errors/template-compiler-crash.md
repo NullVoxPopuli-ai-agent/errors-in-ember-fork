@@ -70,6 +70,22 @@ fixes:
     version: "^7.5.0"
     steps: |
       ember-source 7.5 gives a real message with a line for most of these. You can also compile the template with it in another app.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          {{#each as |item|}}
+            {{item}}
+          {{/each}}
+        </template>
+    run: pnpm build
 related:
   - unsupported-handlebars-syntax
   - invalid-path-in-template

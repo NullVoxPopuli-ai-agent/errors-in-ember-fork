@@ -27,6 +27,29 @@ fixes:
       "@ember/string": "^3.1.1"
     steps: |
       Install it in the app. This worked for `ember-metrics` 1.5.2. It did not for `ember-resolver` 8, which then fails on the removed `ember` module. `packageExtensions` in pnpm did not help for this package.
+reproductions:
+  - title: 'the emberVirtualPeerDep "@ember/string"'
+    packages:
+      ember-metrics: "1.5.2"
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6 ember-metrics@1.5.2
+    run: pnpm vite build
+  - title: 'the emberVirtualPeerDep "@glimmer/component"'
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+      pnpm remove @glimmer/component
+    run: pnpm vite build
 related:
   - embroider-missing-dependency
   - importing-from-the-ember-barrel-file

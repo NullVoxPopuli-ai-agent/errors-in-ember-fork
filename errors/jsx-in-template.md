@@ -18,6 +18,21 @@ fixes:
       | `<p {...props}>` | `<p ...attributes>`, or each attribute by name |
       | `<p>{name}</p>` | `<p>{{name}}</p>` |
       | `{/* note */}` | `{{! note }}` |
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          <button type="button" onclick="{save}">Save</button>
+        </template>
+    run: pnpm dev
+    result: Open the page, click **Save**, and look at the browser console.
 related:
   - template-tag-in-js-or-ts-file
   - template-javascript-syntax

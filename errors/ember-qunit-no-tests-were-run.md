@@ -5,6 +5,9 @@ messages:
   - text: "No tests were run."
     package: qunit
     note: "In a classic app, with ember-qunit 9.0.0 or newer. The app itself works."
+  - text: "# tests 0"
+    package: testem
+    note: "With qunit 3, `ember test` prints this and passes, although no test ran. The page in the browser has the error."
 fixes:
   - kind: change-code
     steps: |
@@ -27,6 +30,17 @@ fixes:
     when: You want to keep the test helper as it is
     packages:
       "ember-qunit": "^8.1.1"
+reproductions:
+  - packages:
+      ember-qunit: "9.3.0"
+      "@ember/test-helpers": "5.8.1"
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0 ember-qunit@9.3.0 @ember/test-helpers@5.8.1
+    run: pnpm ember test
 related:
   - testem-cannot-detect-test-framework
   - ember-qunit-unmet-peer-dependencies

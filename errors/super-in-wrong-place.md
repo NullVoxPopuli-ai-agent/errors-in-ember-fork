@@ -34,6 +34,28 @@ fixes:
       +  this._super(...arguments);
        },
       ```
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+      "@glimmer/component": "2.2.1"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0 @glimmer/component@2.2.1
+    files:
+      app/templates/application.gjs: |
+        import Component from '@glimmer/component';
+
+        export default class Demo extends Component {
+          constructor() {
+            this.name = 'Zoey';
+          }
+
+          <template>{{this.name}}</template>
+        }
+    run: pnpm dev
+    result: Open the page, and look at the browser console.
 related:
   - super-not-called-in-init
   - class-and-object-syntax

@@ -46,6 +46,148 @@ fixes:
       +  <option>{{item}}</option>
        {{/each}}
       ```
+reproductions:
+  - title: Attempted to use a value as a component, but it was not an object or function
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/shadow-test.gjs: |
+        import { module, test } from 'qunit';
+        import { render } from '@ember/test-helpers';
+        import { setupRenderingTest } from 'ember-qunit';
+
+        let div = 1;
+
+        module('shadow', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(<template><div>Hello</div></template>);
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: "Attempted to load a component, but there wasn't a component manager associated with the definition"
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/shadow-test.gjs: |
+        import { module, test } from 'qunit';
+        import { render } from '@ember/test-helpers';
+        import { setupRenderingTest } from 'ember-qunit';
+
+        const div = {};
+
+        module('shadow', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(<template><div>Hello</div></template>);
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: Expected a component definition, but received a.
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/shadow-test.gjs: |
+        import { module, test } from 'qunit';
+        import { render } from '@ember/test-helpers';
+        import { setupRenderingTest } from 'ember-qunit';
+
+        const items = ['a', 'b'];
+
+        module('shadow', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(<template>
+              <select>
+                {{#each items as |option|}}
+                  <option>{{option}}</option>
+                {{/each}}
+              </select>
+            </template>);
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: Cannot convert object to primitive value
+    packages:
+      ember-source: "7.5.0"
+      "@embroider/vite": "1.8.6"
+      vite: "8.4.6"
+    project: |
+      pnpm dlx ember-cli@7.5.0 new my-app --pnpm --skip-git --typescript
+      cd my-app
+      pnpm add --save-dev ember-source@7.5.0 @embroider/vite@1.8.6 vite@8.4.6
+    files:
+      tests/integration/shadow-test.gjs: |
+        import { module, test } from 'qunit';
+        import { render } from '@ember/test-helpers';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { hash } from '@ember/helper';
+
+        module('shadow', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(<template>
+              {{#let (hash name="a") as |label|}}
+                <label>{{label.name}}</label>
+              {{/let}}
+            </template>);
+            assert.ok(true);
+          });
+        });
+    run: pnpm test
+  - title: Expected a dynamic component definition, but received an object or function
+    packages:
+      ember-source: "5.12.0"
+      ember-cli: "5.12.0"
+    project: |
+      pnpm dlx ember-cli@5.12.0 new my-app --pnpm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@5.12.0 ember-cli@5.12.0
+    files:
+      tests/integration/shadow-test.js: |
+        import { module, test } from 'qunit';
+        import { render } from '@ember/test-helpers';
+        import { setupRenderingTest } from 'ember-qunit';
+        import { hbs } from 'ember-cli-htmlbars';
+
+        module('shadow', function (hooks) {
+          setupRenderingTest(hooks);
+
+          test('it renders', async function (assert) {
+            await render(hbs`
+              {{#let (hash name="a") as |label|}}
+                <label>{{label.name}}</label>
+              {{/let}}
+            `);
+            assert.ok(true);
+          });
+        });
+    run: pnpm ember test
 related:
   - component-manager-not-found
 ---

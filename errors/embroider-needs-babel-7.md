@@ -31,6 +31,14 @@ fixes:
     when: "The addon has no newer version"
     steps: |
       Remove the addon. Versions 5 and 6 of `ember-cli-babel` stopped in 2018, so the addon has had no work since then.
+awaiting:
+  - release: "`ember-cli-babel` with support for Babel 8"
+    checked: "2026-12-25"
+    note: |
+      Version 8.3.2 accepts only `@babel/core` 7. The pull request is a draft.
+    pulls:
+      - title: Support Babel 8 alongside Babel 7
+        url: https://github.com/emberjs/ember-cli-babel/pull/537
 ---
 
 Embroider compiles every addon again with the tools of today, and it can't read a Babel 5 or 6 config.

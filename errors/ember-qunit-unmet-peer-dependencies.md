@@ -25,6 +25,13 @@ messages:
     note: "Part of an `ERESOLVE` error, with `@ember/test-helpers` 3 on ember-source 3.28 or 6."
   - text: "✕ unmet peer @ember/test-helpers@${range}: found ${version}"
     package: pnpm
+  - text: |-
+      ember-qunit has the following unmet peerDependencies:
+
+      	* qunit: `^2.13.0`; it was resolved to `${version}`
+    package: ember-qunit
+    versions: ">=5.0.0 <8.0.0"
+    note: "With qunit 3, which needs ember-qunit 9.2 or newer, or with qunit 2.12 and older."
 fixes:
   - kind: realign-dependencies
     when: You have ember-source 7
@@ -60,6 +67,65 @@ fixes:
       "ember-cli": "~4.12.2"
     steps: |
       ember-qunit 7 and 8 ask for ember-source 4, but these versions don't. Call `loadTests()` in `tests/test-helper.js`.
+reproductions:
+  - title: ember-qunit has the following unmet peerDependencies
+    packages:
+      "@ember/test-helpers": "5.8.1"
+      ember-source: "4.12.4"
+      ember-cli: "4.12.3"
+    project: |
+      pnpm dlx ember-cli@4.12.3 new my-app --skip-npm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@4.12.4 ember-cli@4.12.3 @ember/test-helpers@5.8.1
+    run: pnpm ember build
+  - title: "unmet peer @ember/test-helpers@"
+    packages:
+      "@ember/test-helpers": "5.8.1"
+      ember-source: "4.12.4"
+      ember-cli: "4.12.3"
+    project: |
+      pnpm dlx ember-cli@4.12.3 new my-app --skip-npm --skip-git
+      cd my-app
+      pnpm add --save-dev ember-source@4.12.4 ember-cli@4.12.3
+    run: "pnpm add --save-dev @ember/test-helpers@5.8.1"
+  - title: 'peer @ember/test-helpers@">=3.0.3" from ember-qunit'
+    packages:
+      npm: "10.9.9"
+      ember-qunit: "9.3.0"
+      "@ember/test-helpers": "2.9.6"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {
+            "ember-qunit": "9.3.0",
+            "@ember/test-helpers": "2.9.6"
+          }
+        }
+    run: "npx --yes npm@10.9.9 install"
+  - title: 'peer ember-source@"^4.0.0 || ^5.0.0" from @ember/test-helpers'
+    packages:
+      npm: "10.9.9"
+      ember-source: "7.5.0"
+      "@ember/test-helpers": "3.3.1"
+    project: |
+      mkdir my-app
+      cd my-app
+    files:
+      package.json: |
+        {
+          "name": "my-app",
+          "private": true,
+          "devDependencies": {
+            "ember-source": "7.5.0",
+            "@ember/test-helpers": "3.3.1"
+          }
+        }
+    run: "npx --yes npm@10.9.9 install"
 related:
   - ember-qunit-no-tests-were-run
   - testem-cannot-detect-test-framework

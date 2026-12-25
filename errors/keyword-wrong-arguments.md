@@ -129,6 +129,20 @@ fixes:
       | `{{yield a to="name"}}` | `to` with a string that is written out |
 
       A helper in the condition needs parentheses: `{{#if (eq @a @b)}}`.
+reproductions:
+  - packages:
+      ember-source: "7.5.0"
+    project: |
+      pnpm dlx ember.nvp@3.4.1 --name repro --path ./repro --type app --confirm yes --write yes
+      cd repro
+      pnpm install
+      pnpm add ember-source@7.5.0
+    files:
+      app/templates/application.gjs: |
+        <template>
+          {{#if}}Open{{/if}}
+        </template>
+    run: pnpm build
 ---
 
 These are part of the template language, so the compiler checks their arguments. The most common cause is a missing pair of parentheses.
