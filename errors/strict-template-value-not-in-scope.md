@@ -107,6 +107,12 @@ fixes:
     url: https://github.com/embroider-build/embroider/issues/2119
     steps: |
       TypeScript removes imports that only the template uses. If the update is not enough, set `onlyRemoveTypeImports: true` for the TypeScript plugin in the Babel options of the addon.
+  - kind: upgrade-addon
+    when: "The name is imported, and the error appears in the browser"
+    package: "babel-plugin-ember-template-compilation"
+    version: "^2.4.1 || ^4.0.2"
+    steps: |
+      Versions before 2.1.0 don't pass the imports of a `<template>` tag to the compiler, so every name looks like it is missing. ember-source 7 needs version 4.
 reproductions:
   - packages:
       ember-source: "7.5.0"
@@ -122,6 +128,22 @@ reproductions:
           <Icon />
         </template>
     run: pnpm build
+  - title: The name is imported, but the template compiler plugin is too old
+    packages:
+      babel-plugin-ember-template-compilation: "2.0.3"
+      ember-source: "6.8.4"
+    project: |
+      npx --yes ember-cli@6.8.0 new my-app --lang en --skip-git
+      cd my-app
+      npm install --save-dev ember-source@6.8.4 babel-plugin-ember-template-compilation@2.0.3
+    files:
+      app/templates/application.gjs: |
+        import { pageTitle } from 'ember-page-title';
+
+        <template>{{pageTitle "MyApp"}}</template>
+    run: |
+      npx vite build --mode development
+      npx ember test --path dist
 ---
 
 In a `<template>` tag, every name comes from JavaScript. Nothing is looked up in `app/components` or `app/helpers`.
