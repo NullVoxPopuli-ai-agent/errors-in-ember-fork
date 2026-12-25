@@ -26,6 +26,10 @@ fixes:
       Only do this together with the upgrade. In ember-qunit 8, `start()` loads the tests as well, so every test runs twice.
 
       ember-qunit 9 also stopped checking `Ember.onerror` by itself. To keep that test, call `setupEmberOnerrorValidation()` from `ember-qunit` before `loadTests()`.
+  - kind: change-config
+    when: You have qunit 3
+    steps: |
+      Set `fail_on_zero_tests: true` in `testem.js` (`testem.cjs` in some apps). `ember test` then fails when no test ran. It doesn't load the tests, so you still need `loadTests()`.
   - kind: realign-dependencies
     when: You want to keep the test helper as it is
     packages:

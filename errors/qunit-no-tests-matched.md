@@ -17,7 +17,16 @@ fixes:
   - kind: change-config
     when: You have qunit 3
     steps: |
-      Check the number of tests in CI. `ember test` ends without an error when no test ran, and prints `# tests 0`.
+      Set `fail_on_zero_tests` in `testem.js` (`testem.cjs` in some apps). It is off by default, so `ember test` passes when no test ran, and prints `# tests 0`.
+
+      ```js
+      module.exports = {
+        fail_on_zero_tests: true,
+        // keep the other options
+      };
+      ```
+
+      `ember test` then fails with `No tests found.`
 reproductions:
   - packages:
       qunit: "3.0.0"
@@ -61,4 +70,4 @@ related:
   - ember-qunit-no-tests-were-run
 ---
 
-In QUnit 2, this error counts as a failed test. In QUnit 3, it is an error outside of any test. testem 3.21.5 doesn't report that, so `ember test` prints `# ok` and ends with exit code 0. The error is only on the test page in the browser.
+In QUnit 2, this error counts as a failed test. In QUnit 3, it is an error outside of any test. testem only fails a run without tests when `fail_on_zero_tests` is on, so by default `ember test` prints `# ok` and ends with exit code 0. The error is then only on the test page in the browser.
