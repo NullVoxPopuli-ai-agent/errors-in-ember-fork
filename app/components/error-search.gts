@@ -26,6 +26,8 @@ import type { Project } from "#utils/project.ts";
 /** A longer search, such as a pasted log, does not go in the URL. */
 const MAX_SHARED_QUERY = 500;
 
+type Message = ErrorSummary["messages"][number];
+
 interface Signature {
   Args: { errors: ErrorSummary[]; blueprints: Blueprints };
 }
@@ -37,8 +39,11 @@ const kinds: Record<string, string> = {
   "ember-cli": "Classic",
 };
 
-function idOf({ blueprint, version }: Blueprint) {
-  return `${blueprint}@${version}`;
+/** Splits `name@version`. The version can be missing, and the name can start with an `@`. */
+function parseBlueprint(id: string) {
+  const at = id.lastIndexOf("@");
+
+  return at > 0 ? { name: id.slice(0, at), version: id.slice(at + 1) } : { name: id, version: "" };
 }
 
 export class ErrorSearch extends Component<Signature> {
@@ -46,6 +51,7 @@ export class ErrorSearch extends Component<Signature> {
   @tracked package = "";
   @tracked fix = "";
   @tracked blueprint = "";
+  @tracked version = "";
   @tracked uploadProblem = "";
 
   @service("project") declare projects: ProjectService;
@@ -62,28 +68,54 @@ export class ErrorSearch extends Component<Signature> {
     this.args.errors.some((error) => error.fixes.includes(kind)),
   );
 
-  /** Newest first, in a group for each package that blueprints come from. */
-  blueprintGroups = [
+  /** The versions of each blueprint, newest first. */
+  blueprints = [
     ...new Set([
       ...Object.keys(kinds),
       ...this.args.blueprints.blueprints.map(({ blueprint }) => blueprint),
     ]),
   ]
     .map((name) => ({
+      name,
       label: kinds[name] ? `${kinds[name]}: ${name}` : name,
-      blueprints: this.args.blueprints.blueprints
+      versions: this.args.blueprints.blueprints
         .filter(({ blueprint }) => blueprint === name)
         .reverse(),
     }))
-    .filter((group) => group.blueprints.length > 0);
+    .filter(({ versions }) => versions.length > 0);
 
+  get versions(): Blueprint[] {
+    return this.blueprints.find(({ name }) => name === this.blueprint)?.versions ?? [];
+  }
+
+  /** What the errors have to affect. A blueprint without a version stands for all its versions. */
   @cached
-  get project() {
-    const blueprint = this.args.blueprints.blueprints.find((item) => idOf(item) === this.blueprint);
+  get chosen(): Project[] {
+    const { uploaded } = this.projects;
 
-    return blueprint
-      ? projectFromBlueprint(blueprint, this.args.blueprints)
-      : this.projects.uploaded;
+    if (uploaded) return [uploaded];
+
+    return this.versions
+      .filter(({ version }) => !this.version || version === this.version)
+      .map((blueprint) => projectFromBlueprint(blueprint, this.args.blueprints));
+  }
+
+  get projectName() {
+    return this.projects.uploaded?.name ?? `${this.blueprint} ${this.version}`.trim();
+  }
+
+  /** The wordings that at least one of the projects can print. */
+  @cached
+  get possible() {
+    return new Set(
+      this.args.errors.flatMap((error) => {
+        const projects = this.chosen.filter((project) => canHave(project, error));
+
+        return error.messages.filter((message) =>
+          projects.some((project) => canPrint(project, message)),
+        );
+      }),
+    );
   }
 
   @cached
@@ -93,30 +125,26 @@ export class ErrorSearch extends Component<Signature> {
     return uploaded ? findConflicts(uploaded, this.args.errors) : [];
   }
 
-  find(project: Project | undefined) {
+  find(accepts: (message: Message) => boolean = () => true) {
     return this.search(
       this.query,
-      (message) =>
-        (!this.package || message.package === this.package) &&
-        (!project || canPrint(project, message)),
-    ).filter(
-      ({ error }) =>
-        (!this.fix || error.fixes.some((kind) => kind === this.fix)) &&
-        (!project || canHave(project, error)),
-    );
+      (message) => (!this.package || message.package === this.package) && accepts(message),
+    ).filter(({ error }) => !this.fix || error.fixes.some((kind) => kind === this.fix));
   }
 
   @cached
   get results() {
-    return this.find(this.project);
+    return this.chosen.length > 0
+      ? this.find((message) => this.possible.has(message))
+      : this.find();
   }
 
   /** The best match of a search, when the project hides it. It must not disappear silently. */
   @cached
   get hidden() {
-    if (!this.project || !this.query.trim()) return;
+    if (this.chosen.length === 0 || !this.query.trim()) return;
 
-    const [best] = this.find(undefined);
+    const [best] = this.find();
 
     return this.results.some(({ error }) => error === best?.error) ? undefined : best?.error;
   }
@@ -137,7 +165,12 @@ export class ErrorSearch extends Component<Signature> {
     this.query = params.get("q") ?? "";
     this.package = params.get("package") ?? "";
     this.fix = params.get("fix") ?? "";
-    this.blueprint = params.get("blueprint") ?? "";
+
+    const { name, version } = parseBlueprint(params.get("blueprint") ?? "");
+
+    this.blueprint = name;
+    // A version that is not in the list can't filter anything.
+    this.version = this.versions.some((item) => item.version === version) ? version : "";
   });
 
   writeUrl = () => {
@@ -147,7 +180,7 @@ export class ErrorSearch extends Component<Signature> {
       q: query.length <= MAX_SHARED_QUERY ? query : "",
       package: this.package,
       fix: this.fix,
-      blueprint: this.blueprint,
+      blueprint: this.version ? `${this.blueprint}@${this.version}` : this.blueprint,
     };
 
     for (const [name, value] of Object.entries(params)) {
@@ -174,8 +207,14 @@ export class ErrorSearch extends Component<Signature> {
 
   setBlueprint = (event: Event) => {
     this.blueprint = (event.target as HTMLSelectElement).value;
+    this.version = "";
     this.projects.uploaded = undefined;
     this.uploadProblem = "";
+    this.writeUrl();
+  };
+
+  setVersion = (event: Event) => {
+    this.version = (event.target as HTMLSelectElement).value;
     this.writeUrl();
   };
 
@@ -192,6 +231,7 @@ export class ErrorSearch extends Component<Signature> {
       this.projects.uploaded = projectFromPackageJson(text);
       this.uploadProblem = "";
       this.blueprint = "";
+      this.version = "";
       this.writeUrl();
     } catch (error) {
       this.uploadProblem = (error as Error).message;
@@ -242,18 +282,27 @@ export class ErrorSearch extends Component<Signature> {
         </label>
 
         <label>
-          <span class="label">Started from</span>
-          <select {{on "change" this.setBlueprint}}>
+          <span class="label">Blueprint</span>
+          <select class="blueprint" {{on "change" this.setBlueprint}}>
             <option value="" selected={{eq this.blueprint ""}}>Any blueprint</option>
-            {{#each this.blueprintGroups as |group|}}
-              <optgroup label={{group.label}}>
-                {{#each group.blueprints as |item|}}
-                  <option
-                    value={{idOf item}}
-                    selected={{eq this.blueprint (idOf item)}}
-                  >{{item.blueprint}} {{item.version}}</option>
-                {{/each}}
-              </optgroup>
+            {{#each this.blueprints as |item|}}
+              <option
+                value={{item.name}}
+                selected={{eq this.blueprint item.name}}
+              >{{item.label}}</option>
+            {{/each}}
+          </select>
+        </label>
+
+        <label>
+          <span class="label">Blueprint version</span>
+          <select disabled={{eq this.versions.length 0}} {{on "change" this.setVersion}}>
+            <option value="" selected={{eq this.version ""}}>Any version</option>
+            {{#each this.versions as |item|}}
+              <option
+                value={{item.version}}
+                selected={{eq this.version item.version}}
+              >{{item.version}}</option>
             {{/each}}
           </select>
         </label>
@@ -278,10 +327,10 @@ export class ErrorSearch extends Component<Signature> {
       <div class="summary">
         <p role="status">
           {{this.count}}
-          {{#if this.project}}
+          {{#if this.chosen.length}}
             that can affect
             {{unless this.projects.uploaded "projects made with"}}
-            <strong>{{this.project.name}}</strong>.
+            <strong>{{this.projectName}}</strong>.
             {{#if this.hidden}}
               The best match for this text,
               <LinkTo @route="error" @model={{this.hidden.slug}}><InlineCode
@@ -364,6 +413,15 @@ export class ErrorSearch extends Component<Signature> {
 
       select {
         max-width: 11.5rem;
+      }
+
+      /* Wide enough for the whole name of the first one. */
+      select.blueprint {
+        max-width: 15.75rem;
+      }
+
+      select:disabled {
+        opacity: 0.6;
       }
 
       .button {

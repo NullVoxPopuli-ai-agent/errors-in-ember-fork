@@ -41,10 +41,22 @@ const blueprints: Blueprints = {
       direct: { "ember-source": "~5.12.0" },
       indirect: {},
     },
+    {
+      blueprint: "@ember/app-blueprint",
+      version: "7.5.0",
+      direct: { "ember-source": "~7.5.0" },
+      indirect: {},
+    },
   ],
 };
 
 const blueprintSelect = "label:nth-child(3) select";
+const versionSelect = "label:nth-child(4) select";
+
+async function start(name: string, version: string) {
+  await select(blueprintSelect, name);
+  await select(versionSelect, version);
+}
 
 function titles() {
   return findAll("li a span:first-child").map((title) => title.textContent.trim());
@@ -76,7 +88,7 @@ module("Rendering | ErrorSearch", function (hooks) {
   test("a blueprint leaves only its errors, and is in the URL", async function (assert) {
     assert.deepEqual(titles(), ["old", "new"]);
 
-    await select(blueprintSelect, "ember-cli@5.12.0");
+    await start("ember-cli", "5.12.0");
 
     assert.deepEqual(titles(), ["new"]);
     assert
@@ -86,8 +98,53 @@ module("Rendering | ErrorSearch", function (hooks) {
     assert.dom("#conflicts").doesNotExist();
   });
 
+  test("a blueprint without a version leaves the errors of all its versions", async function (assert) {
+    assert.dom(versionSelect).isDisabled();
+
+    await start("ember-cli", "3.28.6");
+
+    assert.deepEqual(titles(), ["old"]);
+
+    await select(versionSelect, "");
+
+    assert.deepEqual(titles(), ["old", "new"]);
+    assert
+      .dom("[role=status]")
+      .includesText("2 errors that can affect projects made with ember-cli.");
+    assert.true(window.location.search.endsWith("blueprint=ember-cli"));
+
+    await select(versionSelect, "5.12.0");
+    await select(blueprintSelect, "@ember/app-blueprint");
+
+    assert.dom(versionSelect).hasValue("", "another blueprint starts without a version");
+    assert.deepEqual(titles(), ["new"]);
+  });
+
+  test("the URL sets the blueprint and its version", async function (assert) {
+    const url = new URL(window.location.href);
+
+    url.searchParams.set("blueprint", "@ember/app-blueprint@7.5.0");
+    window.history.replaceState(window.history.state, "", url);
+    await render(
+      <template><ErrorSearch @errors={{errors}} @blueprints={{blueprints}} /></template>,
+    );
+
+    assert.dom(blueprintSelect).hasValue("@ember/app-blueprint");
+    assert.dom(versionSelect).hasValue("7.5.0");
+    assert.deepEqual(titles(), ["new"]);
+
+    url.searchParams.set("blueprint", "ember-cli@1.0.0");
+    window.history.replaceState(window.history.state, "", url);
+    await render(
+      <template><ErrorSearch @errors={{errors}} @blueprints={{blueprints}} /></template>,
+    );
+
+    assert.dom(versionSelect).hasValue("", "a version that is not in the list is left out");
+    assert.dom("[role=status]").includesText("projects made with ember-cli.");
+  });
+
   test("a package.json leaves only its errors, and shows its conflicts", async function (assert) {
-    await select(blueprintSelect, "ember-cli@5.12.0");
+    await start("ember-cli", "5.12.0");
     await choose('{"devDependencies":{"ember-source":"~3.28.0","ember-cli":"~5.1.0"}}');
 
     assert.dom(blueprintSelect).hasValue("");
@@ -102,7 +159,7 @@ module("Rendering | ErrorSearch", function (hooks) {
   });
 
   test("a search says when the project hides a match", async function (assert) {
-    await select(blueprintSelect, "ember-cli@5.12.0");
+    await start("ember-cli", "5.12.0");
     await fillIn("textarea", "Text of old");
 
     assert.deepEqual(titles(), ["new"]);
