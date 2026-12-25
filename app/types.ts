@@ -33,6 +33,16 @@ export interface Fix {
 }
 
 /** How someone made the error happen, from an empty folder. */
+/** A release that does not exist yet, and the pull requests that work on it. */
+export interface Awaited {
+  release: string;
+  /** The day that someone last looked at the pull requests, as YYYY-MM-DD. */
+  checked: string;
+  /** HTML, rendered from Markdown. */
+  note?: string | undefined;
+  pulls: Link[];
+}
+
 export interface Reproduction {
   title?: string | undefined;
   /** The exact versions that it was done with. */
@@ -58,6 +68,7 @@ export interface ErrorEntry {
   stage: Stage;
   messages: Message[];
   fixes: Fix[];
+  awaiting: Awaited[];
   reproductions: Reproduction[];
   related: string[];
   links: Link[];

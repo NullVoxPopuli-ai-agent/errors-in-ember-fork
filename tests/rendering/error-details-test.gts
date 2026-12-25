@@ -18,6 +18,14 @@ const entry: ErrorEntry = {
     { kind: "pin-dependency", package: "dep", version: "1.2.3", when: "It is indirect" },
     { kind: "change-code", steps: "<p>Import <code>thing</code></p>" },
   ],
+  awaiting: [
+    {
+      release: "`dep` 2",
+      checked: "2026-12-25",
+      note: "<p>Use 1 until then</p>",
+      pulls: [{ title: "Release 2", url: "https://github.com/some/dep/pull/12" }],
+    },
+  ],
   reproductions: [
     {
       packages: { "ember-cli": "5.1.0", vite: "8.0.0" },
@@ -75,6 +83,7 @@ module("Rendering | ErrorDetails", function (hooks) {
         "Solution",
         "It is indirect",
         "Change code",
+        "Waiting for a release",
         "Reproduction steps",
         "Read more",
       ],
@@ -83,6 +92,26 @@ module("Rendering | ErrorDetails", function (hooks) {
     for (const link of [...links, ...findAll("header a")]) {
       assert.dom(link.getAttribute("href")).exists();
     }
+  });
+
+  test("awaited releases link to their pull requests, and are optional", async function (assert) {
+    await render(<template><ErrorDetails @entry={{entry}} /></template>);
+
+    assert.dom("#waiting-for-a-release + ul h3").hasText("dep 2");
+    assert
+      .dom("#waiting-for-a-release + ul")
+      .includesText("Use 1 until then")
+      .includesText("2026-12-25");
+    assert
+      .dom("#waiting-for-a-release + ul a")
+      .hasText("Release 2")
+      .hasAttribute("href", "https://github.com/some/dep/pull/12");
+
+    const without = { ...entry, awaiting: [] };
+
+    await render(<template><ErrorDetails @entry={{without}} /></template>);
+
+    assert.dom("#waiting-for-a-release").doesNotExist();
   });
 
   test("reproduction steps are collapsed, and optional", async function (assert) {

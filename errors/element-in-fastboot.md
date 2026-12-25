@@ -33,6 +33,14 @@ fixes:
 
       <template><input {{autofocus}} /></template>
       ```
+awaiting:
+  - release: "FastBoot 7, a rewrite that renders with a DOM"
+    checked: "2026-12-25"
+    note: |
+      It gives the server a `document` and a `window`, and runs modifiers there. The pull request is a draft, and a breaking change.
+    pulls:
+      - title: "FastBoot 7: render with a DOM, for classic and Vite apps"
+        url: https://github.com/ember-fastboot/ember-cli-fastboot/pull/990
 ---
 
 Server-side rendering has no real page. Hooks such as `init` and `didReceiveAttrs` run there too.
