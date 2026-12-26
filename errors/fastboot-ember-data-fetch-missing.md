@@ -27,6 +27,14 @@ fixes:
         };
       };
       ```
+awaiting:
+  - release: "FastBoot 7, which renders with a DOM in classic and Vite apps"
+    checked: "2026-12-26"
+    note: |
+      FastBoot 7 uses the global `fetch`, so `node-fetch` and `fastbootDependencies` are not needed. It needs `ember-source` 6.4 or newer.
+    pulls:
+      - title: "FastBoot 7: render with a DOM, for classic and Vite apps"
+        url: https://github.com/ember-fastboot/ember-cli-fastboot/pull/990
 related:
   - prember-page-failed
   - fastboot-module-not-allowed

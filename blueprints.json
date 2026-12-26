@@ -36,6 +36,7 @@
     "@glint/ember-tsc",
     "@rollup/plugin-babel",
     "@svg-jar/codemod",
+    "@warp-drive/build-config",
     "@warp-drive/core",
     "@warp-drive/ember",
     "@warp-drive/legacy",

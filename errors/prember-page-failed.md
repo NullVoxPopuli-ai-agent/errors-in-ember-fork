@@ -35,6 +35,14 @@ fixes:
     when: "The error names something that only a browser has, such as `document`"
     steps: |
       Run the code only in the browser: in a modifier, or behind `if (typeof document !== "undefined")`. For a package, use `await import("…")` in that place.
+awaiting:
+  - release: "FastBoot 7, which renders with a DOM in classic and Vite apps"
+    checked: "2026-12-26"
+    note: |
+      FastBoot 7 has a DOM and no sandbox, so `document`, `structuredClone` and `AbortController` exist. It also has its own `prerender`, for classic and Vite apps. It needs `ember-source` 6.4 or newer.
+    pulls:
+      - title: "FastBoot 7: render with a DOM, for classic and Vite apps"
+        url: https://github.com/ember-fastboot/ember-cli-fastboot/pull/990
 reproductions:
   - packages:
       ember-source: "5.12.0"
@@ -61,6 +69,7 @@ related:
   - element-in-fastboot
   - fastboot-module-not-allowed
   - fastboot-ember-data-fetch-missing
+  - fastboot-errors-after-first-failure
 ---
 
 `Some pre-rendered URLs had failures` is only the end of the output. The reason is above it, in the line `pre-render … failed with exception`.
