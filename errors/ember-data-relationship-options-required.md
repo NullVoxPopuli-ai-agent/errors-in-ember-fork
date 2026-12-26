@@ -48,6 +48,12 @@ messages:
   - text: "Expected relationship definition to specify async"
     package: "ember-data"
     versions: ">=4.7.0"
+  - text: "Expected options.async from @belongsTo('${type}', options) to be a boolean"
+    package: "ember-data"
+    versions: ">=5.3.0"
+  - text: "Expected options.async from @hasMany('${type}', options) to be a boolean"
+    package: "ember-data"
+    versions: ">=5.3.0"
 fixes:
   - kind: change-code
     steps: |

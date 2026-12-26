@@ -58,6 +58,9 @@ messages:
     package: "ember-source"
     versions: ">=3.0.0"
     note: "An assertion, in development builds only. The console shows `Assertion Failed: ` before it."
+  - text: 'When calling `deprecate` you must provide `${option}` in options. Missing options.${option} in "${id}" deprecation'
+    package: "ember-source"
+    versions: ">=3.24.0"
 fixes:
   - kind: change-code
     when: "The call is in your own code"

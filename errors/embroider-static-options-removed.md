@@ -47,7 +47,20 @@ messages:
   - text: "You cannot set `staticHelpers`, `staticComponents`, or `staticModifiers` if you have set `staticInvokables`. Delete these configs to continue."
     package: "@embroider/compat"
     versions: ">=3.8.0 <3.8.5"
+  - text: "The setting 'staticEmberSource' will default to true in the next version of Embroider and can't be turned off. To prepare for this you should set 'staticEmberSource: true' in your Embroider config."
+    package: "@embroider/compat"
+    versions: ">=3.8.1 <4.0.0"
+  - text: "The setting 'staticAddonTrees' will default to true in the next version of Embroider and can't be turned off. To prepare for this you should set 'staticAddonTrees: true' in your Embroider config."
+    package: "@embroider/compat"
+    versions: ">=3.8.1 <4.0.0"
+  - text: "The setting 'staticAddonTestSupportTrees' will default to true in the next version of Embroider and can't be turned off. To prepare for this you should set 'staticAddonTestSupportTrees: true' in your Embroider config."
+    package: "@embroider/compat"
+    versions: ">=3.8.1 <4.0.0"
 fixes:
+  - kind: change-config
+    when: "The message says that a setting will default to true"
+    steps: |
+      Set the option to `true`, and fix what no longer builds. After the upgrade to Embroider 4, remove the option again.
   - kind: change-config
     steps: |
       In `ember-cli-build.js`, remove the old options and set `staticInvokables`.
