@@ -8,6 +8,9 @@ messages:
   - text: "'loose' mode configuration must be the same for @babel/plugin-transform-class-properties, @babel/plugin-transform-private-methods and @babel/plugin-transform-private-property-in-object (when they are enabled)."
     package: "@babel/helper-create-class-features-plugin"
     note: "Newer versions, such as 7.29."
+  - text: 'The "loose" option must be the same for @babel/plugin-transform-class-properties, @babel/plugin-transform-private-methods and @babel/plugin-transform-private-property-in-object (when they are enabled): you can silence this warning by explicitly adding'
+    package: "@babel/core"
+    note: "A warning. The build goes on."
 fixes:
   - kind: change-config
     steps: |
